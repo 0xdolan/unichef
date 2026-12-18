@@ -129,7 +129,7 @@ Install each way on a clean machine or in a container. After each install, run t
 | ------- | --------------- |
 | PyPI | `pipx install unichef==<v>` or `uv tool install unichef==<v>` |
 | PPA (Ubuntu 24.04 and 26.04) | `sudo add-apt-repository ppa:0xdolan/unichef && sudo apt install unichef` |
-| Container | `docker run --rm -i ghcr.io/0xdolan/unichef:<v> unichef version` |
+| Container | `docker run --rm -i ghcr.io/0xdolan/unichef:<v> version` (the image runs `unichef`) |
 | npm library | `npm i @unichef/core@<v>` in an empty project, then import it |
 
 Smoke test:
