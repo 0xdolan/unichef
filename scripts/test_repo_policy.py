@@ -48,12 +48,11 @@ def test_installs_are_frozen() -> None:
     assert [w for w, _ in _lines(r"\bnpm (ci|install)\b|\bpip install\b")] == []
 
 
-def test_dependabot_codeql_and_attestations() -> None:
-    """SEC-008: Dependabot watches every ecosystem; CodeQL runs; releases are attested and
-    published with OIDC trusted publishing from signed tags."""
-    dependabot = (ROOT / ".github/dependabot.yml").read_text("utf-8")
-    for ecosystem in ("uv", "npm", "github-actions", "docker"):
-        assert f"package-ecosystem: {ecosystem}" in dependabot
+def test_codeql_and_attestations() -> None:
+    """SEC-008: CodeQL runs; releases are attested and published with OIDC trusted publishing
+    from signed tags. Dependencies are updated by hand, so there is no Dependabot config."""
+    assert not (ROOT / ".github/dependabot.yml").exists()
+    assert not (ROOT / ".github/dependabot.yaml").exists()
     codeql = (ROOT / ".github/workflows/codeql.yml").read_text("utf-8")
     assert "github/codeql-action/analyze@" in codeql
     release = (ROOT / ".github/workflows/release.yml").read_text("utf-8")
