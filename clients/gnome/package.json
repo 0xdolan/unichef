@@ -1,6 +1,6 @@
 {
   "name": "gnome",
-  "version": "0.1.0-alpha.1",
+  "version": "1.0.0",
   "private": true,
   "description": "The UniChef GNOME Shell extension: convert text and look up characters from the top bar.",
   "type": "module",

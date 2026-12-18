@@ -15,6 +15,48 @@ All notable changes to UniChef are recorded here. The format follows [Keep a Cha
 - **Debian package `gnome-shell-extension-unichef`** (PRD §8.1): the GNOME Shell extension
   installed system-wide, from the PPA and attached to each release next to the CLI `.deb`.
   `scripts/deb/check.sh` checks that it installs every extension file.
+- **Operations:**
+  - CyberChef parity, encoding: `to-base45`/`from-base45` (RFC 9285), `to-base62`/`from-base62` (digits then upper or lower case) and `to-base92`/`from-base92`, with importer mappings for the six CyberChef operations.
+  - CyberChef parity, radix and byte order: `to-base`/`from-base` (any radix 2–36, with fractions), `to-charcode`/`from-charcode` (code points in any base), `to-modhex`/`from-modhex` (YubiKey alphabet) and `swap-endianness`, with importer mappings for the seven CyberChef operations.
+  - CyberChef parity, text: `swap-case`, `alternating-caps` and `get-all-casings` (full Unicode case mappings), `remove-null-bytes`, `remove-ansi-escape-codes`, `strip-html-tags`, `add-line-numbers`, `remove-line-numbers` and `pad-lines`, with importer mappings for the nine CyberChef operations.
+  - CyberChef parity, letter codes: `to-morse-code`/`from-morse-code`, `to-nato-alphabet`, `to-braille`/`from-braille` (Braille ASCII), `leet-speak`, `a1z26-encode`/`a1z26-decode`, `bacon-encode`/`bacon-decode` (standard and complete alphabets, case and first-letter steganography) and `rot8000`, with importer mappings for the eleven CyberChef operations and a new "Letter codes" guide.
+  - CyberChef parity, text formats: `to-snake-case`/`to-kebab-case`/`to-camel-case` (UCD word splitting, optional context-aware mode), `to-hexdump`/`from-hexdump` (xxd, hexdump -C, Wireshark and 010 Editor layouts), `to-hex-content`/`from-hex-content` (Snort content), `escape-string`/`unescape-string` (jsesc-compatible), `escape-smart-characters` and `wrap`, with importer mappings for the eleven CyberChef operations and a new "Text formats" guide.
+  - CyberChef parity, number and key formats: `to-float`/`from-float` (IEEE 754, shortest round-trip digits), `to-bech32`/`from-bech32` (Bech32 and Bech32m, SegWit addresses and scriptPubKey), `to-bcd`/`from-bcd` (seven schemes, packed and signed), `text-integer`, `pem-to-hex` and `hex-to-pem`, with importer mappings for the nine CyberChef operations and a new "Number and key formats" guide.
+  - CyberChef parity, sets and distances: `set-union`, `set-intersection`, `set-difference`, `symmetric-difference`, `cartesian-product` and `power-set` (each sample treated as a set, in a fixed order), `hamming-distance` (bytes or bits, text or hex) and `levenshtein-distance` (code points, weighted costs), with importer mappings for the eight CyberChef operations and a new "Sets and distances" guide.
+  - CyberChef parity, small codecs: `caret-m-decode` (`cat -v` notation), `to-rison`/`from-rison` (Rison, O-Rison and A-Rison, with a URI mode and a strict reader), `encode-netbios-name`/`decode-netbios-name` (RFC 1001), `citrix-ctx1-encode`/`citrix-ctx1-decode` and `unicode-text-format` (combining underline and strikethrough), with importer mappings for the eight CyberChef operations and a new "Small codecs" guide.
+
+### Changed
+
+- **Web bundle (NFR-010):** the main thread no longer bundles the operation implementations. It reads operation metadata from a catalogue (`allOperationInfo`, `getOperationInfo`, `hasOperationInfo` in `@unichef/core`), a copy of `spec/ops.json` that `make ops` writes and the tests check against the registry; only the bake worker loads the code. Initial JS drops from about 252 KiB to 210 KiB gzipped. Recipe validation uses the catalogue too, and the two cores now have identical operation descriptions.
+
+## [1.0.0] - 2026-12-17
+
+### Added
+
+- **First stable release.** UniChef 1.0.0 is a cybersecurity and Unicode workbench: 97 operations to encode, decode, hash, encrypt, compress and inspect data in a recipe pipeline, with Unicode inspection and scans for invisible, bidi and confusable characters. It ships as:
+  - the `unichef` CLI and Python library (PyPI, the Ubuntu PPA, `.deb` files and `ghcr.io/0xdolan/unichef`);
+  - the `@unichef/core` TypeScript library (npm);
+  - the offline web app on GitHub Pages;
+  - browser extensions for Chrome, Brave, Edge and Firefox, and a Safari Xcode project to build yourself.
+
+  The full list of changes is under 1.0.0-rc.1 to 1.0.0-rc.3 below. Every release asset is listed in `SHA256SUMS` and has a provenance attestation.
+
+## [1.0.0-rc.3] - 2026-12-17
+
+### Fixed
+
+- **Release assets:** the `.deb` files are named with `.` instead of `~` (for example `unichef_1.0.0.rc2-1.noble1_all.deb`), as GitHub serves them, so `SHA256SUMS` matches the files you download. `scripts/release/verify.sh` is executable again, so the `verify-release` job and `make release-verify` run.
+
+## [1.0.0-rc.2] - 2026-11-11
+
+### Fixed
+
+- **Release workflow:** the Debian package jobs run their steps in bash. The container's default `sh` rejected the artefact-name step, which stopped the 1.0.0-rc.1 release before anything was published.
+
+## [1.0.0-rc.1] - 2026-11-11
+
+### Added
+
 - **Python core** (`packages/python-cli`):
   - Dish types and coercions, an in-house UTF-8 codec, the op registry, recipe loading and the runner.
   - The Unicode engine, built on the pinned UCD:
@@ -27,14 +69,6 @@ All notable changes to UniChef are recorded here. The format follows [Keep a Cha
   - The character query language.
 - **Operations:**
   - Encoding: base64, base32, hex, URL, text encodings, binary, octal, decimal and HTML entities.
-  - CyberChef parity, encoding: `to-base45`/`from-base45` (RFC 9285), `to-base62`/`from-base62` (digits then upper or lower case) and `to-base92`/`from-base92`, with importer mappings for the six CyberChef operations.
-  - CyberChef parity, radix and byte order: `to-base`/`from-base` (any radix 2–36, with fractions), `to-charcode`/`from-charcode` (code points in any base), `to-modhex`/`from-modhex` (YubiKey alphabet) and `swap-endianness`, with importer mappings for the seven CyberChef operations.
-  - CyberChef parity, text: `swap-case`, `alternating-caps` and `get-all-casings` (full Unicode case mappings), `remove-null-bytes`, `remove-ansi-escape-codes`, `strip-html-tags`, `add-line-numbers`, `remove-line-numbers` and `pad-lines`, with importer mappings for the nine CyberChef operations.
-  - CyberChef parity, letter codes: `to-morse-code`/`from-morse-code`, `to-nato-alphabet`, `to-braille`/`from-braille` (Braille ASCII), `leet-speak`, `a1z26-encode`/`a1z26-decode`, `bacon-encode`/`bacon-decode` (standard and complete alphabets, case and first-letter steganography) and `rot8000`, with importer mappings for the eleven CyberChef operations and a new "Letter codes" guide.
-  - CyberChef parity, text formats: `to-snake-case`/`to-kebab-case`/`to-camel-case` (UCD word splitting, optional context-aware mode), `to-hexdump`/`from-hexdump` (xxd, hexdump -C, Wireshark and 010 Editor layouts), `to-hex-content`/`from-hex-content` (Snort content), `escape-string`/`unescape-string` (jsesc-compatible), `escape-smart-characters` and `wrap`, with importer mappings for the eleven CyberChef operations and a new "Text formats" guide.
-  - CyberChef parity, number and key formats: `to-float`/`from-float` (IEEE 754, shortest round-trip digits), `to-bech32`/`from-bech32` (Bech32 and Bech32m, SegWit addresses and scriptPubKey), `to-bcd`/`from-bcd` (seven schemes, packed and signed), `text-integer`, `pem-to-hex` and `hex-to-pem`, with importer mappings for the nine CyberChef operations and a new "Number and key formats" guide.
-  - CyberChef parity, sets and distances: `set-union`, `set-intersection`, `set-difference`, `symmetric-difference`, `cartesian-product` and `power-set` (each sample treated as a set, in a fixed order), `hamming-distance` (bytes or bits, text or hex) and `levenshtein-distance` (code points, weighted costs), with importer mappings for the eight CyberChef operations and a new "Sets and distances" guide.
-  - CyberChef parity, small codecs: `caret-m-decode` (`cat -v` notation), `to-rison`/`from-rison` (Rison, O-Rison and A-Rison, with a URI mode and a strict reader), `encode-netbios-name`/`decode-netbios-name` (RFC 1001), `citrix-ctx1-encode`/`citrix-ctx1-decode` and `unicode-text-format` (combining underline and strikethrough), with importer mappings for the eight CyberChef operations and a new "Small codecs" guide.
   - Beta encoding (#7): `to-base58`/`from-base58` (Bitcoin and Flickr alphabets), `to-base85`/`from-base85` (Ascii85 with `z` and optional `<~ ~>`, and Z85) and `quoted-printable-encode`/`decode` (RFC 2045, with `text` and `binary` modes), with shared vectors and CyberChef import.
   - Text: the text operations.
   - Flow: the flow operations, including `subsection` and `conditional-jump`.
@@ -161,7 +195,6 @@ All notable changes to UniChef are recorded here. The format follows [Keep a Cha
 - **Bidi-safe tables (NFR-041):** web table cells use `dir="auto"` and `unicode-bidi: isolate`, and regex matches show control and invisible characters as `⟨NAME⟩` labels.
 - **Platforms:** Python tests also run on macOS x86-64 and Windows arm64 (NFR-021). Both build cryptography from source, which no longer ships wheels for them; CI installs Rust and a vcpkg OpenSSL on Windows arm64. The `deb` job also builds, lints and autopkgtests in `debian:trixie`, and `scripts/deb/check.sh` picks the lintian profile from the container (NFR-023).
 - **CyberChef import:** recipes from CyberChef 10 and later name the checksum op `CRC Checksum` with an algorithm argument. The importer now maps it to `crc32` when the algorithm is CRC-32 and refuses other algorithms with `E_ARG_INVALID`. The old `CRC-32 Checksum` name still imports. The operations table now lists JWT Sign, Verify and Decode with their UniChef ids, and marks JWT Verify and Remove whitespace as not importable.
-- **Web bundle (NFR-010):** the main thread no longer bundles the operation implementations. It reads operation metadata from a catalogue (`allOperationInfo`, `getOperationInfo`, `hasOperationInfo` in `@unichef/core`), a copy of `spec/ops.json` that `make ops` writes and the tests check against the registry; only the bake worker loads the code. Initial JS drops from about 252 KiB to 210 KiB gzipped. Recipe validation uses the catalogue too, and the two cores now have identical operation descriptions.
 - **Lint:** ESLint runs with `--max-warnings 0` (NFR-030), and an i18n test fails on hard-coded UI strings or missing extension messages (NFR-042).
 
 ### Fixed
