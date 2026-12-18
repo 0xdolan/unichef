@@ -38,9 +38,9 @@ UniChef is in pre-release ahead of 1.0.0. Operations and recipe files may still 
 | TypeScript library | `npm install @unichef/core` | Available on npm |
 | Container | `docker run --rm -i ghcr.io/0xdolan/unichef:<version> op to-hex <<< "hi"` | Available |
 | Web app | <https://0xdolan.github.io/unichef/>. Installable, and works offline after the first visit. | Available |
-| Chrome, Brave | Chrome Web Store listing, or load `unichef-chrome-<version>.zip` from a GitHub Release unpacked | Store listing from 1.0.0; the zip is available |
-| Edge | Edge Add-ons listing, or load `unichef-edge-<version>.zip` unpacked | Store listing from 1.0.0; the zip from 1.0.0-rc.1 |
-| Firefox | addons.mozilla.org listing, or load `unichef-firefox-<version>.zip` as a temporary add-on | Store listing from 1.0.0; the zip is available |
+| Chrome, Brave | Load `unichef-chrome-<version>.zip` from a GitHub Release unpacked ([how](docs/extensions/publishing.md#installing-without-a-store)) | The zip is available; no Chrome Web Store listing yet |
+| Edge | Load `unichef-edge-<version>.zip` from a GitHub Release unpacked | The zip from 1.0.0-rc.1; no Edge Add-ons listing yet |
+| Firefox | <https://addons.mozilla.org/firefox/addon/unichef/>, or load `unichef-firefox-<version>.zip` as a temporary add-on | Listing from 1.0.0, after Mozilla's review; the zip is available |
 | GNOME Shell 46 to 50 | `sudo apt install gnome-shell-extension-unichef` from the PPA, the extensions.gnome.org listing, or `gnome-extensions install unichef-gnome-<version>.zip` from a GitHub Release. Needs the CLI. | The zip from the next release; the listing after review |
 | Safari (macOS) | Build `unichef-safari-xcode-<version>.zip` from a GitHub Release in Xcode. It is not in the App Store. | From 1.0.0-rc.1 |
 

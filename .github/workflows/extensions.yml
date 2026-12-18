@@ -1,13 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Publish the browser extensions to the Chrome Web Store (also Brave), Microsoft Edge
-# Add-ons and addons.mozilla.org (PRD §7.6). Safari is not published: each GitHub Release
-# attaches its Xcode project (release.yml).
+# Publish the browser extensions to addons.mozilla.org, and to the Chrome Web Store (also
+# Brave) and Microsoft Edge Add-ons once they are set up (PRD §7.6). Until then the Chrome and
+# Edge zips are on each GitHub Release, to load unpacked. Safari is not published: each
+# GitHub Release attaches its Xcode project (release.yml).
 #
-# A stable tag (vX.Y.Z) publishes to every store. Pre-release tags only build; publish one
-# by hand with:
-#   gh workflow run extensions.yml -f ref=v0.1.0-alpha.1 [-f store=chrome] [-f staged=true]
-# Every publish job waits for approval in the store-publish environment. Edge is skipped
-# until the EDGE_PRODUCT_ID variable is set. One-time setup: docs/extensions/publishing.md.
+# A stable tag (vX.Y.Z) publishes to every store that is set up. Pre-release tags only build;
+# publish one by hand with:
+#   gh workflow run extensions.yml -f ref=v0.1.0-alpha.1 [-f store=firefox] [-f staged=true]
+# Every publish job waits for approval in the store-publish environment. Chrome is skipped
+# until the CWS_EXTENSION_ID variable is set, and Edge until EDGE_PRODUCT_ID is. One-time
+# setup: docs/extensions/publishing.md.
 name: extensions
 
 on:
@@ -55,6 +57,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           TAG: ${{ inputs.ref || github.ref_name }}
           STORE: ${{ inputs.store || 'all' }}
+          CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
           EDGE_PRODUCT_ID: ${{ vars.EDGE_PRODUCT_ID }}
         run: |
           re='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)\.[1-9][0-9]*)?$'
@@ -73,6 +76,10 @@ jobs:
             [[ "$STORE" == all || "$STORE" == chrome ]] && chrome=true
             [[ "$STORE" == all || "$STORE" == edge ]] && edge=true
             [[ "$STORE" == all || "$STORE" == firefox ]] && firefox=true
+          fi
+          if [[ "$chrome" == true && -z "$CWS_EXTENSION_ID" ]]; then
+            echo "::notice::Skipping the Chrome Web Store: the CWS_EXTENSION_ID variable is not set."
+            chrome=false
           fi
           if [[ "$edge" == true && -z "$EDGE_PRODUCT_ID" ]]; then
             echo "::notice::Skipping Edge Add-ons: the EDGE_PRODUCT_ID variable is not set."
@@ -229,3 +236,20 @@ jobs:
             --approval-timeout 0 \
             --api-key "$AMO_JWT_ISSUER" \
             --api-secret "$AMO_JWT_SECRET"
+      # The screenshots come from the commit this workflow runs from, not the tag, so a
+      # listing can be refreshed for a release made before they changed.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: listing
+          lfs: true
+          sparse-checkout: |
+            clients/extensions/common/build
+            clients/extensions/common/overlays
+            clients/extensions/firefox/store
+            assets/docs/screenshots/amo
+      - name: Sync the listing screenshots
+        working-directory: listing/clients/extensions/common
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: node build/amo-previews.ts
