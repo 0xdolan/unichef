@@ -31,7 +31,7 @@ RUN mkdir -p /home/dev/.cache/uv /home/dev/.local/share/pnpm
 ENV UV_PROJECT_ENVIRONMENT=/home/dev/venv
 WORKDIR /workspace
 
-FROM python:3.12-slim AS runtime
+FROM python:3.15-slim AS runtime
 COPY dist/python/*.whl /tmp/
 RUN pip install --no-cache-dir /tmp/*.whl && rm /tmp/*.whl && useradd -m app
 USER app
