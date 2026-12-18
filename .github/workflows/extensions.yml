@@ -218,6 +218,17 @@ jobs:
         with:
           name: extensions
           path: clients/extensions/common/dist
+      # The listing text and screenshots come from the commit this workflow runs from, not
+      # the tag, so a listing can be fixed or refreshed for a release made before they changed.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: listing
+          lfs: true
+          sparse-checkout: |
+            clients/extensions/common/build
+            clients/extensions/common/overlays
+            clients/extensions/firefox/store
+            assets/docs/screenshots/amo
       # Submits without waiting for review (--approval-timeout 0). The first run creates the
       # listing from amo-metadata.json; later runs add a version and refresh the listing.
       - name: Submit to the listed channel
@@ -231,22 +242,11 @@ jobs:
             --source-dir dist/firefox \
             --artifacts-dir "$RUNNER_TEMP/web-ext" \
             --channel listed \
-            --amo-metadata ../firefox/store/amo-metadata.json \
+            --amo-metadata "$GITHUB_WORKSPACE/listing/clients/extensions/firefox/store/amo-metadata.json" \
             --upload-source-code "dist/unichef-source-$VERSION.zip" \
             --approval-timeout 0 \
             --api-key "$AMO_JWT_ISSUER" \
             --api-secret "$AMO_JWT_SECRET"
-      # The screenshots come from the commit this workflow runs from, not the tag, so a
-      # listing can be refreshed for a release made before they changed.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          path: listing
-          lfs: true
-          sparse-checkout: |
-            clients/extensions/common/build
-            clients/extensions/common/overlays
-            clients/extensions/firefox/store
-            assets/docs/screenshots/amo
       - name: Sync the listing screenshots
         working-directory: listing/clients/extensions/common
         env:

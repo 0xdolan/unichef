@@ -1,12 +1,17 @@
 {
+  "slug": "unichef",
   "categories": {
     "firefox": ["web-development", "privacy-security"]
   },
+  "tags": ["security", "privacy"],
   "summary": {
     "en-US": "Encode, decode, hash and inspect selected text offline. Finds invisible, bidi and look-alike characters. Cybersecurity + Unicode."
   },
   "description": {
-    "en-US": "UniChef is a cybersecurity and Unicode workbench in your browser. Select text on any page, right-click and choose \"Inspect with UniChef\" to see every code point with its name, general category and script, with invisible and bidirectional control characters listed first: the tricks behind Trojan Source, homoglyph domains and hidden text.\n\nThe sidebar runs UniChef recipes: decode Base64, hex or URL encoding, hash with SHA-2, SHA-3 or BLAKE2, decrypt AES, decode a JWT, gunzip, normalise Unicode and more, chained step by step. It also has a character browser. Everything runs inside the extension: no text leaves your browser, nothing is collected and the extension asks for no access to the pages you visit.\n\nSource code and issue tracker: https://github.com/0xdolan/unichef"
+    "en-US": "UniChef is a cybersecurity and Unicode workbench in your browser.\n\n**Inspect any selection.** Select text on a page, right-click and choose \"Inspect with UniChef\". The sidebar lists every code point with its name, general category and script, with invisible and bidirectional control characters first: the tricks behind Trojan Source, homoglyph domains and hidden text.\n\n**Run a quick recipe.** Decode Base64, hex or URL encoding, hash with SHA-2, SHA-3 or BLAKE2, decrypt AES, decode a JWT, gunzip, normalise Unicode and more, chained step by step.\n\n**Browse all of Unicode.** Search every character by name, or with a property query such as scx=Arab & gc=Nd.\n\n**Private by design.** Everything runs inside the add-on. No text leaves your browser, nothing is collected, and the add-on asks for no access to the pages you visit: it sees only the text you choose to send it.\n\nUniChef is free and open source (GPL-3.0-or-later). It also comes as a web app, a command-line tool, a Python package and a TypeScript library: https://0xdolan.github.io/unichef/"
+  },
+  "developer_comments": {
+    "en-US": "Source code, changelog and issue tracker: https://github.com/0xdolan/unichef\n\nEach version is built reproducibly from its release tag; the GitHub Release attaches the same unichef-firefox-<version>.zip with a build attestation. The licence is GPL-3.0-or-later; AMO lists it as GPL v3."
   },
   "homepage": {
     "en-US": "https://0xdolan.github.io/unichef/"
@@ -15,6 +20,6 @@
     "en-US": "https://github.com/0xdolan/unichef/issues"
   },
   "version": {
-    "license": "GPL-3.0-or-later"
+    "license": "GPL-3.0-only"
   }
 }
