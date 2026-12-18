@@ -76,6 +76,18 @@
   display: none;
 }
 
+/* FR-017: opens the appearance dialog (theme and fonts). */
+.appearanceButton {
+  flex: none;
+  margin-inline-start: auto;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
 .skip {
   position: absolute;
   inset-inline-start: 8px;
@@ -125,11 +137,17 @@
     z-index: 10;
   }
 
+  /* Brand, then Appearance and Menu side by side; the open nav takes the next row. */
+  .appearanceButton {
+    order: 1;
+    min-height: 44px;
+  }
+
   .menuButton {
+    order: 2;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    margin-inline-start: auto;
     min-height: 44px;
     padding: 0 12px;
     background: var(--surface-2);
@@ -172,6 +190,7 @@
   }
 
   .nav {
+    order: 3;
     display: none;
     flex-basis: 100%;
     flex-direction: column;
