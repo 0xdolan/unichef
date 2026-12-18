@@ -4,6 +4,18 @@ All notable changes to UniChef are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-17
+
+### Added
+
+- **First stable release.** UniChef 1.0.0 is a cybersecurity and Unicode workbench: 97 operations to encode, decode, hash, encrypt, compress and inspect data in a recipe pipeline, with Unicode inspection and scans for invisible, bidi and confusable characters. It ships as:
+  - the `unichef` CLI and Python library (PyPI, the Ubuntu PPA, `.deb` files and `ghcr.io/0xdolan/unichef`);
+  - the `@unichef/core` TypeScript library (npm);
+  - the offline web app on GitHub Pages;
+  - browser extensions for Chrome, Brave, Edge and Firefox, and a Safari Xcode project to build yourself.
+
+  The full list of changes is under 1.0.0-rc.1 to 1.0.0-rc.3 below. Every release asset is listed in `SHA256SUMS` and has a provenance attestation.
+
 ## [1.0.0-rc.3] - 2026-12-17
 
 ### Fixed
