@@ -1,6 +1,6 @@
 # Publishing the browser extensions
 
-`.github/workflows/extensions.yml` publishes to the **Chrome Web Store** (also used by Brave), **Microsoft Edge Add-ons** and **addons.mozilla.org**. A stable tag `vX.Y.Z` publishes to all three. A pre-release tag only builds, and you publish it by hand. Every publish job waits for a maintainer to approve it in the `store-publish` environment. The Edge job is skipped until the `EDGE_PRODUCT_ID` variable is set.
+`.github/workflows/extensions.yml` publishes to **addons.mozilla.org**. It can also publish to the **Chrome Web Store** (also used by Brave) and **Microsoft Edge Add-ons**, but neither listing exists yet: the Chrome job is skipped until the `CWS_EXTENSION_ID` variable is set, and the Edge job until `EDGE_PRODUCT_ID` is. Until then, Chrome, Brave and Edge users load the zip from the GitHub Release (see [Installing without a store](#installing-without-a-store)). A stable tag `vX.Y.Z` publishes to every store that is set up. A pre-release tag only builds, and you publish it by hand. Every publish job waits for a maintainer to approve it in the `store-publish` environment.
 
 The release workflow attaches `unichef-chrome-<version>.zip`, `unichef-edge-<version>.zip` and `unichef-firefox-<version>.zip` to every GitHub Release. People who don't use the stores can load these unpacked. Each release also attaches `unichef-safari-xcode-<version>.zip`, the Safari Xcode project generated from that release's build. Safari is not in the App Store.
 
@@ -21,7 +21,9 @@ for p in 'tag:v*' 'branch:main' 'branch:develop'; do
 done
 ```
 
-### 2. Chrome Web Store
+### 2. Chrome Web Store (not set up)
+
+Not set up yet: the publisher account has no free extension slot. When it has one, follow these steps and set the `CWS_EXTENSION_ID` variable last; the job runs from then on.
 
 The API can't create an item. The first upload and the listing are done in the dashboard.
 
@@ -59,7 +61,18 @@ The first run creates the listing from `clients/extensions/firefox/store/amo-met
    gh secret set AMO_JWT_SECRET -R 0xdolan/unichef --env store-publish   # paste the "JWT secret"
    ```
 
-3. After the first submission, add the screenshots from `assets/branding/dist/store/` on the listing's **Edit Product Page**.
+3. Nothing else: the job also uploads the listing screenshots (below).
+
+#### Listing screenshots
+
+The AMO screenshots are `assets/docs/screenshots/amo/*.png`, 1280×800, with their headline, text and caption in `clients/extensions/firefox/store/screenshots.json`. `make screenshots` draws them (`clients/web/screenshots/amo.spec.ts`): the extension panel beside a headline, in the brand tokens.
+
+After `web-ext sign`, the firefox job runs `build/amo-previews.ts`, which uses the AMO API with the same credentials. When the listing's captions already match the file, in order, it changes nothing; otherwise it deletes the listing's screenshots and uploads the set again. It takes the screenshots from the commit the workflow runs from, not the tag, so you can refresh an older release's listing by dispatching the workflow from `develop`. After changing only the images, change a caption too, or run it by hand with `--force`:
+
+```sh
+cd clients/extensions/common
+AMO_JWT_ISSUER=… AMO_JWT_SECRET=… node build/amo-previews.ts --force
+```
 
 ### 4. Microsoft Edge Add-ons
 
@@ -77,6 +90,16 @@ The API can't create a product. The first submission is done in Partner Center.
    gh secret set EDGE_API_KEY -R 0xdolan/unichef --env store-publish     # paste the API key
    gh variable set EDGE_PRODUCT_ID -R 0xdolan/unichef --body '<product id>'
    ```
+
+## GNOME Shell extension
+
+extensions.gnome.org has no upload API, so the maintainer uploads each stable release by hand:
+
+1. Sign in at <https://extensions.gnome.org/upload/> (one-time: create the account).
+2. Upload `unichef-gnome-<version>.zip` from the GitHub Release. Do not rebuild it: the zip is reproducible and attested, so reviewers and users can check it against the release.
+3. Wait for review (often a few days). A rejection comes with comments; fix them on `develop` and ship them in the next release.
+
+The site needs a higher `version` for each upload, and it assigns that number itself. `version-name` in `metadata.json` carries the UniChef version (`0.1.0 alpha.1`); `make version` sets it.
 
 ## Publishing a release
 
@@ -97,8 +120,6 @@ Each store reviews every version. The job ends once a version is submitted, so c
 
 ## Installing without a store
 
-- **Brave:** install from the Chrome Web Store.
-- **Edge:** install from Edge Add-ons. Until that listing exists, open the Chrome Web Store listing and choose **Allow extensions from other stores**.
 - **Unpacked (Chrome, Brave):** unzip `unichef-chrome-<version>.zip`. Open `chrome://extensions` and turn on **Developer mode**. Choose **Load unpacked** and select the unzipped folder.
 - **Unpacked (Edge):** unzip `unichef-edge-<version>.zip`. Open `edge://extensions`, turn on **Developer mode**, choose **Load unpacked** and select the unzipped folder.
 - **Firefox, temporary install:** open `about:debugging#/runtime/this-firefox` and choose **Load Temporary Add-on**. Select `manifest.json` in the unzipped `unichef-firefox-<version>.zip`. Release Firefox accepts only signed add-ons for a permanent install, so use the AMO listing for that.

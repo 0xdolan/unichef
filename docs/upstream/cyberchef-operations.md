@@ -3,7 +3,7 @@
 > Generated from `src/core/config/Categories.json` at CyberChef commit `d4d96c6c3d2597fef836d81bfc04617d97c681a5` (v11.5.0, 2026-11-04).
 > Mapping targets are the op ids in [UniChef-PRD.md §3.8](../../UniChef-PRD.md). Seed `spec/cyberchef-map.json` from this table.
 
-**Totals:** 506 unique operations (some appear in several categories); 79 have a planned UniChef equivalent; 427 are not planned for 1.0.
+**Totals:** 506 unique operations (some appear in several categories); 148 have a UniChef equivalent (79 in 1.0); 358 are not yet covered.
 
 Rules for the importer:
 
@@ -15,42 +15,42 @@ Rules for the importer:
 
 | CyberChef op | UniChef op id | Milestone |
 |---|---|---|
-| To Hexdump | not planned | — |
-| From Hexdump | not planned | — |
+| To Hexdump | `to-hexdump` | 1.1 |
+| From Hexdump | `from-hexdump` | 1.1 |
 | To Hex | `to-hex` | Alpha |
 | From Hex | `from-hex` | Alpha |
-| To Charcode | not planned | — |
-| From Charcode | not planned | — |
+| To Charcode | `to-charcode` | 1.1 |
+| From Charcode | `from-charcode` | 1.1 |
 | To Decimal | `to-decimal` | Alpha |
 | From Decimal | `from-decimal` | Alpha |
-| To Float | not planned | — |
-| From Float | not planned | — |
+| To Float | `to-float` | 1.1 |
+| From Float | `from-float` | 1.1 |
 | To Binary | `to-binary` | Alpha |
 | From Binary | `from-binary` | Alpha |
 | To Octal | `to-octal` | Alpha |
 | From Octal | `from-octal` | Alpha |
 | To Base32 | `to-base32` | Alpha |
 | From Base32 | `from-base32` | Alpha |
-| To Base45 | not planned | — |
-| From Base45 | not planned | — |
+| To Base45 | `to-base45` | 1.1 |
+| From Base45 | `from-base45` | 1.1 |
 | To Base58 | `to-base58` | Beta |
 | From Base58 | `from-base58` | Beta |
-| To Bech32 | not planned | — |
-| From Bech32 | not planned | — |
-| To Base62 | not planned | — |
-| From Base62 | not planned | — |
+| To Bech32 | `to-bech32` | 1.1 |
+| From Bech32 | `from-bech32` | 1.1 |
+| To Base62 | `to-base62` | 1.1 |
+| From Base62 | `from-base62` | 1.1 |
 | To Base64 | `to-base64` | Alpha |
 | From Base64 | `from-base64` | Alpha |
 | Show Base64 offsets | not planned | — |
-| To Base92 | not planned | — |
-| From Base92 | not planned | — |
+| To Base92 | `to-base92` | 1.1 |
+| From Base92 | `from-base92` | 1.1 |
 | To Base85 | `to-base85` | Beta |
 | From Base85 | `from-base85` | Beta |
-| To Base | not planned | — |
-| From Base | not planned | — |
-| To BCD | not planned | — |
-| From BCD | not planned | — |
-| Text-Integer Conversion | not planned | — |
+| To Base | `to-base` | 1.1 |
+| From Base | `from-base` | 1.1 |
+| To BCD | `to-bcd` | 1.1 |
+| From BCD | `from-bcd` | 1.1 |
+| Text-Integer Conversion | `text-integer` | 1.1 |
 | To HTML Entity | `html-entity-encode` | Alpha |
 | From HTML Entity | `html-entity-decode` | Alpha |
 | URL Encode | `url-encode` | Alpha |
@@ -58,27 +58,27 @@ Rules for the importer:
 | Escape Unicode Characters | `escape-unicode` | Alpha |
 | Unescape Unicode Characters | `unescape-unicode` | Alpha |
 | Normalise Unicode | `normalize` | Alpha |
-| Escape Smart Characters | not planned | — |
+| Escape Smart Characters | `escape-smart-characters` | 1.1 |
 | To Quoted Printable | `quoted-printable-encode` | Beta |
 | From Quoted Printable | `quoted-printable-decode` | Beta |
 | To Punycode | `to-punycode` | Beta |
 | From Punycode | `from-punycode` | Beta |
 | AMF Encode | not planned | — |
 | AMF Decode | not planned | — |
-| To Hex Content | not planned | — |
-| From Hex Content | not planned | — |
-| PEM to Hex | not planned | — |
-| Hex to PEM | not planned | — |
+| To Hex Content | `to-hex-content` | 1.1 |
+| From Hex Content | `from-hex-content` | 1.1 |
+| PEM to Hex | `pem-to-hex` | 1.1 |
+| Hex to PEM | `hex-to-pem` | 1.1 |
 | Parse ASN.1 hex string | not planned | — |
 | Change IP format | not planned | — |
 | Encode text | `encode-text` | Alpha |
 | Decode text | `decode-text` | Alpha |
 | Text Encoding Brute Force | not planned | — |
-| Swap endianness | not planned | — |
+| Swap endianness | `swap-endianness` | 1.1 |
 | To MessagePack | not planned | — |
 | From MessagePack | not planned | — |
-| To Braille | not planned | — |
-| From Braille | not planned | — |
+| To Braille | `to-braille` | 1.1 |
+| From Braille | `from-braille` | 1.1 |
 | Parse TLV | not planned | — |
 | CSV to JSON | `csv-to-json` | Beta |
 | JSON to CSV | `json-to-csv` | Beta |
@@ -87,11 +87,11 @@ Rules for the importer:
 | CBOR Decode | not planned | — |
 | YAML to JSON | not planned | — |
 | JSON to YAML | not planned | — |
-| Caret/M-decode | not planned | — |
-| Rison Encode | not planned | — |
-| Rison Decode | not planned | — |
-| To Modhex | not planned | — |
-| From Modhex | not planned | — |
+| Caret/M-decode | `caret-m-decode` | 1.1 |
+| Rison Encode | `to-rison` | 1.1 |
+| Rison Decode | `from-rison` | 1.1 |
+| To Modhex | `to-modhex` | 1.1 |
+| From Modhex | `from-modhex` | 1.1 |
 | MIME Decoding | not planned | — |
 | To COBS | not planned | — |
 | From COBS | not planned | — |
@@ -141,7 +141,7 @@ Rules for the importer:
 | ROT13 Brute Force | not planned | — |
 | ROT47 | `rot47` | Alpha |
 | ROT47 Brute Force | not planned | — |
-| ROT8000 | not planned | — |
+| ROT8000 | `rot8000` | 1.1 |
 | XOR | `xor` | Alpha |
 | XOR Brute Force | not planned | — |
 | Vigenère Encode | `vigenere-encode` | Beta |
@@ -152,17 +152,17 @@ Rules for the importer:
 | XTEA Decrypt | not planned | — |
 | XXTEA Encrypt | not planned | — |
 | XXTEA Decrypt | not planned | — |
-| To Morse Code | not planned | — |
-| From Morse Code | not planned | — |
-| Bacon Cipher Encode | not planned | — |
-| Bacon Cipher Decode | not planned | — |
+| To Morse Code | `to-morse-code` | 1.1 |
+| From Morse Code | `from-morse-code` | 1.1 |
+| Bacon Cipher Encode | `bacon-encode` | 1.1 |
+| Bacon Cipher Decode | `bacon-decode` | 1.1 |
 | Bifid Cipher Encode | not planned | — |
 | Bifid Cipher Decode | not planned | — |
 | Caesar Box Cipher | not planned | — |
 | Affine Cipher Encode | not planned | — |
 | Affine Cipher Decode | not planned | — |
-| A1Z26 Cipher Encode | not planned | — |
-| A1Z26 Cipher Decode | not planned | — |
+| A1Z26 Cipher Encode | `a1z26-encode` | 1.1 |
+| A1Z26 Cipher Decode | `a1z26-decode` | 1.1 |
 | Rail Fence Cipher Encode | not planned | — |
 | Rail Fence Cipher Decode | not planned | — |
 | Atbash Cipher | `atbash` | Alpha |
@@ -179,8 +179,8 @@ Rules for the importer:
 | JWT Sign | `jwt-sign` | Beta |
 | JWT Verify | `jwt-verify` (not importable: CyberChef accepts whatever algorithm the token names, UniChef requires a fixed one) | Beta |
 | JWT Decode | `jwt-decode` | Beta |
-| Citrix CTX1 Encode | not planned | — |
-| Citrix CTX1 Decode | not planned | — |
+| Citrix CTX1 Encode | `citrix-ctx1-encode` | 1.1 |
+| Citrix CTX1 Decode | `citrix-ctx1-decode` | 1.1 |
 | AES Key Wrap | not planned | — |
 | AES Key Unwrap | not planned | — |
 | Pseudo-Random Number Generator | `generate-random-bytes` | Beta |
@@ -204,8 +204,8 @@ Rules for the importer:
 | Parse X.509 certificate bundles | not planned | — |
 | Parse X.509 CRL | not planned | — |
 | Parse ASN.1 hex string | not planned | — |
-| PEM to Hex | not planned | — |
-| Hex to PEM | not planned | — |
+| PEM to Hex | `pem-to-hex` | 1.1 |
+| Hex to PEM | `hex-to-pem` | 1.1 |
 | Hex to Object Identifier | not planned | — |
 | Object Identifier to Hex | not planned | — |
 | PEM to JWK | not planned | — |
@@ -238,12 +238,12 @@ Rules for the importer:
 
 | CyberChef op | UniChef op id | Milestone |
 |---|---|---|
-| Set Union | not planned | — |
-| Set Intersection | not planned | — |
-| Set Difference | not planned | — |
-| Symmetric Difference | not planned | — |
-| Cartesian Product | not planned | — |
-| Power Set | not planned | — |
+| Set Union | `set-union` | 1.1 |
+| Set Intersection | `set-intersection` | 1.1 |
+| Set Difference | `set-difference` | 1.1 |
+| Symmetric Difference | `symmetric-difference` | 1.1 |
+| Cartesian Product | `cartesian-product` | 1.1 |
+| Power Set | `power-set` | 1.1 |
 | XOR | `xor` | Alpha |
 | XOR Brute Force | not planned | — |
 | OR | not planned | — |
@@ -268,14 +268,14 @@ Rules for the importer:
 | Rotate right | not planned | — |
 | ROR13 | not planned | — |
 | ROT13 | `rot13` | Alpha |
-| ROT8000 | not planned | — |
+| ROT8000 | `rot8000` | 1.1 |
 
 ## Networking (38)
 
 | CyberChef op | UniChef op id | Milestone |
 |---|---|---|
-| HTTP request | not planned | — |
-| DNS over HTTPS | not planned | — |
+| HTTP request | not planned | never: SEC-001, UniChef makes no network requests |
+| DNS over HTTPS | not planned | never: SEC-001, UniChef makes no network requests |
 | Strip HTTP headers | not planned | — |
 | Dechunk HTTP response | not planned | — |
 | Parse Ethernet frame | not planned | — |
@@ -307,8 +307,8 @@ Rules for the importer:
 | Format MAC addresses | not planned | — |
 | Change IP format | not planned | — |
 | Group IP addresses | not planned | — |
-| Encode NetBIOS Name | not planned | — |
-| Decode NetBIOS Name | not planned | — |
+| Encode NetBIOS Name | `encode-netbios-name` | 1.1 |
+| Decode NetBIOS Name | `decode-netbios-name` | 1.1 |
 | Defang URL | not planned | — |
 | Fang URL | not planned | — |
 | Defang IP Addresses | not planned | — |
@@ -319,11 +319,11 @@ Rules for the importer:
 |---|---|---|
 | Encode text | `encode-text` | Alpha |
 | Decode text | `decode-text` | Alpha |
-| Unicode Text Format | not planned | — |
+| Unicode Text Format | `unicode-text-format` | 1.1 |
 | Remove Diacritics | `strip-diacritics` | Alpha |
 | Unescape Unicode Characters | `unescape-unicode` | Alpha |
-| Convert to NATO alphabet | not planned | — |
-| Convert Leet Speak | not planned | — |
+| Convert to NATO alphabet | `to-nato-alphabet` | 1.1 |
+| Convert Leet Speak | `leet-speak` | 1.1 |
 
 ## Utils (52)
 
@@ -331,17 +331,17 @@ Rules for the importer:
 |---|---|---|
 | Diff | not planned | — |
 | Remove whitespace | `trim` (not importable: CyberChef removes whitespace everywhere, `trim` only at the ends) | Alpha |
-| Remove null bytes | not planned | — |
-| Remove ANSI Escape Codes | not planned | — |
+| Remove null bytes | `remove-null-bytes` | 1.1 |
+| Remove ANSI Escape Codes | `remove-ansi-escape-codes` | 1.1 |
 | To Upper case | `unicode-case (upper)` | Alpha |
 | To Lower case | `unicode-case (lower)` | Alpha |
-| Swap case | not planned | — |
-| Alternating Caps | not planned | — |
+| Swap case | `swap-case` | 1.1 |
+| Alternating Caps | `alternating-caps` | 1.1 |
 | To Case Insensitive Regex | not planned | — |
 | From Case Insensitive Regex | not planned | — |
-| Add line numbers | not planned | — |
-| Remove line numbers | not planned | — |
-| Get All Casings | not planned | — |
+| Add line numbers | `add-line-numbers` | 1.1 |
+| Remove line numbers | `remove-line-numbers` | 1.1 |
+| Get All Casings | `get-all-casings` | 1.1 |
 | To Table | not planned | — |
 | Reverse | `reverse` | Alpha |
 | Sort | `sort-lines` | Alpha |
@@ -355,13 +355,13 @@ Rules for the importer:
 | Expand alphabet range | not planned | — |
 | Drop bytes | not planned | — |
 | Take bytes | not planned | — |
-| Pad lines | not planned | — |
+| Pad lines | `pad-lines` | 1.1 |
 | Find / Replace | `find-replace` | Alpha |
 | Regular expression | `regex-extract` | Alpha |
 | Fuzzy Match | not planned | — |
 | Offset checker | not planned | — |
-| Hamming Distance | not planned | — |
-| Levenshtein Distance | not planned | — |
+| Hamming Distance | `hamming-distance` | 1.1 |
+| Levenshtein Distance | `levenshtein-distance` | 1.1 |
 | Convert distance | not planned | — |
 | Convert area | not planned | — |
 | Convert mass | not planned | — |
@@ -371,14 +371,14 @@ Rules for the importer:
 | Show on map | not planned | — |
 | Parse UNIX file permissions | not planned | — |
 | Parse ObjectID timestamp | not planned | — |
-| Swap endianness | not planned | — |
+| Swap endianness | `swap-endianness` | 1.1 |
 | Parse colour code | not planned | — |
-| Escape string | not planned | — |
-| Unescape string | not planned | — |
+| Escape string | `escape-string` | 1.1 |
+| Unescape string | `unescape-string` | 1.1 |
 | Pseudo-Random Number Generator | `generate-random-bytes` | Beta |
-| Sleep | not planned | — |
+| Sleep | not planned | never: only useful for testing CyberChef itself |
 | File Tree | not planned | — |
-| Wrap | not planned | — |
+| Wrap | `wrap` | 1.1 |
 | Take nth bytes | not planned | — |
 | Drop nth bytes | not planned | — |
 
@@ -395,7 +395,7 @@ Rules for the importer:
 | DateTime Delta | not planned | — |
 | Extract dates | not planned | — |
 | Get Time | not planned | — |
-| Sleep | not planned | — |
+| Sleep | not planned | never: only useful for testing CyberChef itself |
 
 ## Extractors (20)
 
@@ -527,11 +527,11 @@ Rules for the importer:
 | PHP Deserialize | not planned | — |
 | PHP Serialize | not planned | — |
 | Microsoft Script Decoder | not planned | — |
-| Strip HTML tags | not planned | — |
+| Strip HTML tags | `strip-html-tags` | 1.1 |
 | Diff | not planned | — |
-| To Snake case | not planned | — |
-| To Camel case | not planned | — |
-| To Kebab case | not planned | — |
+| To Snake case | `to-snake-case` | 1.1 |
+| To Camel case | `to-camel-case` | 1.1 |
+| To Kebab case | `to-kebab-case` | 1.1 |
 | BSON serialise | not planned | — |
 | BSON deserialise | not planned | — |
 | To MessagePack | not planned | — |
@@ -612,9 +612,9 @@ Rules for the importer:
 | Haversine distance | not planned | — |
 | HTML To Text | not planned | — |
 | Generate Lorem Ipsum | not planned | — |
-| Numberwang | not planned | — |
-| XKCD Random Number | not planned | — |
-| Automated Validation Test Op | not planned | — |
+| Numberwang | not planned | never: joke op, no real use |
+| XKCD Random Number | not planned | never: joke op, no real use |
+| Automated Validation Test Op | not planned | never: CyberChef's internal test |
 
 ## Flow control (10)
 

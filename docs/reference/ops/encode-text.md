@@ -94,5 +94,5 @@ console.log(result.dish.value);
 <!-- docs:nav -->
 ---
 
-[← Decode Text](decode-text.md) · [Contents](../../README.md) · [From Base32 →](from-base32.md)
+[← Encode NetBIOS Name](encode-netbios-name.md) · [Contents](../../README.md) · [Escape String →](escape-string.md)
 <!-- /docs:nav -->

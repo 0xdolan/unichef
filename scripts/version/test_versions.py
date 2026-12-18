@@ -4,6 +4,7 @@
 uv run --with pytest==9.2.0 pytest scripts
 """
 
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -108,3 +109,18 @@ def test_rel_001_release_scripts_are_executable() -> None:
     modes = {line.split()[3]: line.split()[0] for line in out.splitlines()}
     assert "scripts/release/verify.sh" in modes
     assert {path for path, mode in modes.items() if mode != "100755"} == set()
+
+
+@pytest.mark.parametrize("version", ["1.0.0-rc.3", "1.0.0"])
+def test_rel_001_release_asset_names_are_unique(version: str) -> None:
+    """Release assets are flat: two with one name overwrite each other (the 1.0.0 sdist and source tarball did)."""
+    verify = Path(__file__).resolve().parents[2] / "scripts" / "release" / "verify.sh"
+    block = re.search(r"^expected=\(\n(.*?)^\)", verify.read_text(), re.DOTALL | re.MULTILINE)
+    assert block
+    py = Version.parse(version).pep440
+    names = [
+        line.strip().strip('"').replace("$py", py).replace("$v", version)
+        for line in block.group(1).splitlines()
+        if line.strip()
+    ]
+    assert len(names) == len(set(names)), sorted(n for n in names if names.count(n) > 1)

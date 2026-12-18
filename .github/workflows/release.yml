@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Release on a version tag (PRD §11.4, §10.3). docs/release/process.md lists every artefact
-# and where it is published. The Chrome (also for Brave), Edge and Firefox zips and the
-# Safari Xcode project are attached here so they can be loaded unpacked or built;
+# and where it is published. The Chrome (also for Brave), Edge, Firefox and GNOME Shell
+# zips and the Safari Xcode project are attached here so they can be loaded unpacked or built;
 # extensions.yml publishes the zips to the stores.
 name: release
 
@@ -173,6 +173,11 @@ jobs:
           cp clients/extensions/common/dist/unichef-chrome-*.zip \
             clients/extensions/common/dist/unichef-edge-*.zip \
             clients/extensions/common/dist/unichef-firefox-*.zip dist/extensions/
+      # Uploaded to extensions.gnome.org by hand (docs/release/process.md); attached here too.
+      - name: 'FR-016: GNOME Shell extension zip'
+        run: |
+          pnpm --filter gnome build
+          cp clients/gnome/dist/unichef-gnome-*.zip dist/extensions/
       # The Pages site as a zip, for offline or self-hosted use. It is built for the /unichef/
       # path, so serve it there.
       - name: Web app zip
@@ -205,7 +210,7 @@ jobs:
         run: |
           orig=$(scripts/deb/make-orig.sh --ref HEAD --out "$RUNNER_TEMP")
           mkdir -p dist/source
-          mv "$orig" "dist/source/unichef-$(tr -d '[:space:]' < VERSION).tar.gz"
+          mv "$orig" "dist/source/unichef-src-$(tr -d '[:space:]' < VERSION).tar.gz"
       # sbom-action writes output-file but does not create its directory.
       - name: SBOM directory
         run: mkdir -p dist/sbom
@@ -225,7 +230,10 @@ jobs:
           upload-artifact: false
       - name: SHA256SUMS
         working-directory: dist
+        # Release assets are flat, so two files with one name would overwrite each other.
         run: |
+          dup=$(find . -type f -printf '%f\n' | sort | uniq -d)
+          [[ -z "$dup" ]] || { echo "::error::Two release assets share a name: $dup"; exit 1; }
           find . -type f -printf '%P\n' | sort | xargs sha256sum > "$RUNNER_TEMP/SHA256SUMS"
           mv "$RUNNER_TEMP/SHA256SUMS" SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

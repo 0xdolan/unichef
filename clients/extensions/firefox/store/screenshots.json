@@ -1,0 +1,38 @@
+{
+  "size": [1280, 800],
+  "directory": "assets/docs/screenshots/amo",
+  "screenshots": [
+    {
+      "file": "inspect.png",
+      "shot": "inspect",
+      "theme": "dark",
+      "headline": "See what is really in the text",
+      "body": "Select text on any page, right-click and choose Inspect with UniChef. Invisible and bidirectional characters come first, then every code point with its name.",
+      "caption": "Inspect a selection: invisible and bidirectional characters first, then every code point with its name."
+    },
+    {
+      "file": "recipe.png",
+      "shot": "recipe",
+      "theme": "dark",
+      "headline": "Decode, encode and hash",
+      "body": "Chain operations into a quick recipe: Base64, hex and URL encoding, SHA-2 and SHA-3, JWT, gunzip, Unicode normalisation and more.",
+      "caption": "Quick recipe: chain encode, decode and hash operations step by step."
+    },
+    {
+      "file": "characters.png",
+      "shot": "characters",
+      "theme": "dark",
+      "headline": "Browse all of Unicode",
+      "body": "Search every character by name, or with a property query such as scx=Arab & gc=Nd.",
+      "caption": "Search every Unicode character by name or by property."
+    },
+    {
+      "file": "private.png",
+      "shot": "inspect",
+      "theme": "light",
+      "headline": "Private by design",
+      "body": "Everything runs inside the add-on. No text leaves your browser, nothing is collected, and it has no access to the pages you visit.",
+      "caption": "Light theme. Everything runs offline inside the add-on; nothing is collected."
+    }
+  ]
+}

@@ -1733,6 +1733,1525 @@
           }
         ]
       }
+    },
+    {
+      "name": "To Base45, defaults",
+      "input": "[{\"op\": \"To Base45\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-base45"
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Base45, the standard alphabet",
+      "input": "[{\"op\": \"To Base45\", \"args\": [\"0-9A-Z $%*+\\\\-./:\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-base45"
+          }
+        ]
+      }
+    },
+    {
+      "name": "error: To Base45 with a custom alphabet",
+      "input": "[{\"op\": \"To Base45\", \"args\": [\"0-9a-z $%*+\\\\-./:\"]}]",
+      "error": {
+        "code": "E_ARG_INVALID"
+      }
+    },
+    {
+      "name": "From Base45, keeping non-alphabet characters is strict",
+      "input": "[{\"op\": \"From Base45\", \"args\": [\"0-9A-Z $%*+\\\\-./:\", false]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-base45",
+            "args": {
+              "strict": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "From Base45, removing non-alphabet characters",
+      "input": "[{\"op\": \"From Base45\", \"args\": [\"0-9A-Z $%*+\\\\-./:\", true]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-base45",
+            "args": {
+              "strict": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Base62, defaults",
+      "input": "[{\"op\": \"To Base62\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-base62"
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Base62, 0-9A-Za-z",
+      "input": "[{\"op\": \"To Base62\", \"args\": [\"0-9A-Za-z\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-base62",
+            "args": {
+              "alphabet": "upper-first"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "From Base62, 0-9a-zA-Z",
+      "input": "[{\"op\": \"From Base62\", \"args\": [\"0-9a-zA-Z\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-base62",
+            "args": {
+              "alphabet": "lower-first"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "error: To Base62 with a custom alphabet",
+      "input": "[{\"op\": \"To Base62\", \"args\": [\"A-Za-z0-9\"]}]",
+      "error": {
+        "code": "E_ARG_INVALID"
+      }
+    },
+    {
+      "name": "To Base92",
+      "input": "[{\"op\": \"To Base92\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-base92"
+          }
+        ]
+      }
+    },
+    {
+      "name": "From Base92",
+      "input": "[{\"op\": \"From Base92\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-base92"
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Base",
+      "input": "[{\"op\": \"To Base\", \"args\": [16]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-base",
+            "args": {
+              "radix": 16
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "From Base",
+      "input": "[{\"op\": \"From Base\", \"args\": [2]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-base",
+            "args": {
+              "radix": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Charcode",
+      "input": "[{\"op\": \"To Charcode\", \"args\": [\"Comma\", 10]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-charcode",
+            "args": {
+              "delimiter": "comma",
+              "base": 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "From Charcode",
+      "input": "[{\"op\": \"From Charcode\", \"args\": [\"Line feed\", 16]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-charcode",
+            "args": {
+              "delimiter": "newline",
+              "base": 16
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Modhex",
+      "input": "[{\"op\": \"To Modhex\", \"args\": [\"Colon\", 8]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-modhex",
+            "args": {
+              "delimiter": "colon",
+              "bytes_per_line": 8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "From Modhex",
+      "input": "[{\"op\": \"From Modhex\", \"args\": [\"Auto\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-modhex",
+            "args": {
+              "delimiter": "auto"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Swap endianness",
+      "input": "[{\"op\": \"Swap endianness\", \"args\": [\"Raw\", 2, false]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "swap-endianness",
+            "args": {
+              "format": "raw",
+              "word_length": 2,
+              "pad": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Swap case",
+      "input": "[{\"op\": \"Swap case\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "swap-case"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Alternating Caps",
+      "input": "[{\"op\": \"Alternating Caps\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "alternating-caps"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Get All Casings",
+      "input": "[{\"op\": \"Get All Casings\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "get-all-casings"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Remove null bytes",
+      "input": "[{\"op\": \"Remove null bytes\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "remove-null-bytes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Remove ANSI Escape Codes",
+      "input": "[{\"op\": \"Remove ANSI Escape Codes\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "remove-ansi-escape-codes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Strip HTML tags",
+      "input": "[{\"op\": \"Strip HTML tags\", \"args\": [true, false]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "strip-html-tags",
+            "args": {
+              "remove_indentation": true,
+              "remove_line_breaks": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Add line numbers",
+      "input": "[{\"op\": \"Add line numbers\", \"args\": [2]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "add-line-numbers",
+            "args": {
+              "offset": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Remove line numbers",
+      "input": "[{\"op\": \"Remove line numbers\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "remove-line-numbers"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Pad lines with an escaped tab",
+      "input": "[{\"op\": \"Pad lines\", \"args\": [\"End\", 3, \"\\\\t\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "pad-lines",
+            "args": {
+              "position": "end",
+              "length": 3,
+              "character": "\t"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Morse Code",
+      "input": "[{\"op\": \"To Morse Code\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-morse-code"
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Morse Code with Dash/Dot, slash and comma",
+      "input": "[{\"op\": \"To Morse Code\", \"args\": [\"Dash/Dot\", \"Forward slash\", \"Comma\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-morse-code",
+            "args": {
+              "format": "Dash/Dot",
+              "letter_delimiter": "slash",
+              "word_delimiter": "comma"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "From Morse Code",
+      "input": "[{\"op\": \"From Morse Code\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-morse-code"
+          }
+        ]
+      }
+    },
+    {
+      "name": "From Morse Code with backslash and CRLF",
+      "input": "[{\"op\": \"From Morse Code\", \"args\": [\"Backslash\", \"CRLF\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-morse-code",
+            "args": {
+              "letter_delimiter": "backslash",
+              "word_delimiter": "crlf"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Convert to NATO alphabet",
+      "input": "[{\"op\": \"Convert to NATO alphabet\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-nato-alphabet"
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Braille",
+      "input": "[{\"op\": \"To Braille\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-braille"
+          }
+        ]
+      }
+    },
+    {
+      "name": "From Braille",
+      "input": "[{\"op\": \"From Braille\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-braille"
+          }
+        ]
+      }
+    },
+    {
+      "name": "A1Z26 Cipher Encode",
+      "input": "[{\"op\": \"A1Z26 Cipher Encode\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "a1z26-encode"
+          }
+        ]
+      }
+    },
+    {
+      "name": "A1Z26 Cipher Decode with comma",
+      "input": "[{\"op\": \"A1Z26 Cipher Decode\", \"args\": [\"Comma\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "a1z26-decode",
+            "args": {
+              "delimiter": "comma"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Bacon Cipher Encode",
+      "input": "[{\"op\": \"Bacon Cipher Encode\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "bacon-encode"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Bacon Cipher Encode, complete, A/B, keep, invert",
+      "input": "[{\"op\": \"Bacon Cipher Encode\", \"args\": [\"Complete\", \"A/B\", true, true]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "bacon-encode",
+            "args": {
+              "alphabet": "complete",
+              "translation": "ab",
+              "keep_other": true,
+              "invert": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Bacon Cipher Decode, first letter",
+      "input": "[{\"op\": \"Bacon Cipher Decode\", \"args\": [\"Standard (I=J and U=V)\", \"A-M/N-Z first letter\", false]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "bacon-decode",
+            "args": {
+              "alphabet": "standard",
+              "translation": "first-letter",
+              "invert": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Convert Leet Speak, from",
+      "input": "[{\"op\": \"Convert Leet Speak\", \"args\": [\"From Leet Speak\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "leet-speak",
+            "args": {
+              "direction": "from"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ROT8000",
+      "input": "[{\"op\": \"ROT8000\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "rot8000"
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Morse Code with an unknown delimiter",
+      "input": "[{\"op\": \"To Morse Code\", \"args\": [\"-/.\", \"Tab\"]}]",
+      "error": {
+        "code": "E_ARG_INVALID"
+      }
+    },
+    {
+      "name": "To Snake case, defaults",
+      "input": "[{\"op\": \"To Snake case\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-snake-case"
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Snake case, context aware",
+      "input": "[{\"op\": \"To Snake case\", \"args\": [true]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-snake-case",
+            "args": {
+              "context_aware": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Camel case, defaults",
+      "input": "[{\"op\": \"To Camel case\", \"args\": [false]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-camel-case",
+            "args": {
+              "context_aware": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Kebab case, context aware",
+      "input": "[{\"op\": \"To Kebab case\", \"args\": [true]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-kebab-case",
+            "args": {
+              "context_aware": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Hexdump, three args as in CyberChef's tests",
+      "input": "[{\"op\": \"To Hexdump\", \"args\": [16, false, false]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-hexdump",
+            "args": {
+              "width": 16,
+              "upper": false,
+              "final_length": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Hexdump, all args",
+      "input": "[{\"op\": \"To Hexdump\", \"args\": [8, true, true, true]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-hexdump",
+            "args": {
+              "width": 8,
+              "upper": true,
+              "final_length": true,
+              "ascii_only": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "From Hexdump",
+      "input": "[{\"op\": \"From Hexdump\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-hexdump"
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Hex Content, only special chars",
+      "input": "[{\"op\": \"To Hex Content\", \"args\": [\"Only special chars\", true]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-hex-content",
+            "args": {
+              "convert": "special",
+              "spaces": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Hex Content, including spaces",
+      "input": "[{\"op\": \"To Hex Content\", \"args\": [\"Only special chars including spaces\", false]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-hex-content",
+            "args": {
+              "convert": "special-and-space",
+              "spaces": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Hex Content, all chars",
+      "input": "[{\"op\": \"To Hex Content\", \"args\": [\"All chars\", true]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-hex-content",
+            "args": {
+              "convert": "all",
+              "spaces": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "From Hex Content",
+      "input": "[{\"op\": \"From Hex Content\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-hex-content"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Escape string, CyberChef defaults",
+      "input": "[{\"op\": \"Escape string\", \"args\": [\"Special chars\", \"Single\", false, true, false]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "escape-string",
+            "args": {
+              "level": "special",
+              "quote": "single",
+              "json": false,
+              "es6": true,
+              "upper_hex": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Escape string, everything as JSON",
+      "input": "[{\"op\": \"Escape string\", \"args\": [\"Everything\", \"Double\", true, false, true]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "escape-string",
+            "args": {
+              "level": "everything",
+              "quote": "double",
+              "json": true,
+              "es6": false,
+              "upper_hex": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Escape string, minimal with backticks",
+      "input": "[{\"op\": \"Escape string\", \"args\": [\"Minimal\", \"Backtick\", false, true, false]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "escape-string",
+            "args": {
+              "level": "minimal",
+              "quote": "backtick",
+              "json": false,
+              "es6": true,
+              "upper_hex": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Unescape string",
+      "input": "[{\"op\": \"Unescape string\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "unescape-string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Escape Smart Characters, include",
+      "input": "[{\"op\": \"Escape Smart Characters\", \"args\": [\"Include\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "escape-smart-characters",
+            "args": {
+              "unmappable": "include"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Escape Smart Characters, remove",
+      "input": "[{\"op\": \"Escape Smart Characters\", \"args\": [\"Remove\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "escape-smart-characters",
+            "args": {
+              "unmappable": "remove"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Escape Smart Characters, replace",
+      "input": "[{\"op\": \"Escape Smart Characters\", \"args\": [\"Replace with '.'\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "escape-smart-characters",
+            "args": {
+              "unmappable": "replace"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Wrap at 32",
+      "input": "[{\"op\": \"Wrap\", \"args\": [32]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "wrap",
+            "args": {
+              "width": 32
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Wrap, a fractional width is truncated",
+      "input": "[{\"op\": \"Wrap\", \"args\": [1.1]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "wrap",
+            "args": {
+              "width": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Escape string with an unknown quote",
+      "input": "[{\"op\": \"Escape string\", \"args\": [\"Special chars\", \"Guillemet\"]}]",
+      "error": {
+        "code": "E_ARG_INVALID"
+      }
+    },
+    {
+      "name": "To Float, CyberChef defaults",
+      "input": "[{\"op\": \"To Float\", \"args\": [\"Big Endian\", \"Float (4 bytes)\", \"Space\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-float",
+            "args": {
+              "endianness": "big",
+              "size": "float",
+              "delimiter": "space"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Float, little-endian doubles on lines",
+      "input": "[{\"op\": \"To Float\", \"args\": [\"Little Endian\", \"Double (8 bytes)\", \"Line feed\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-float",
+            "args": {
+              "endianness": "little",
+              "size": "double",
+              "delimiter": "newline"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "From Float, semicolons",
+      "input": "[{\"op\": \"From Float\", \"args\": [\"Big Endian\", \"Double (8 bytes)\", \"Semi-colon\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-float",
+            "args": {
+              "endianness": "big",
+              "size": "double",
+              "delimiter": "semicolon"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "From Float, no args",
+      "input": "[{\"op\": \"From Float\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-float"
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Bech32, CyberChef defaults",
+      "input": "[{\"op\": \"To Bech32\", \"args\": [\"bc\", \"Bech32\", \"Raw bytes\", \"Generic\", 0]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-bech32",
+            "args": {
+              "hrp": "bc",
+              "encoding": "bech32",
+              "mode": "generic",
+              "witness_version": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Bech32, taproot address",
+      "input": "[{\"op\": \"To Bech32\", \"args\": [\"tb\", \"Bech32m\", \"Raw bytes\", \"Bitcoin SegWit\", 1]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-bech32",
+            "args": {
+              "hrp": "tb",
+              "encoding": "bech32m",
+              "mode": "segwit",
+              "witness_version": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "To Bech32 with hex input is not supported",
+      "input": "[{\"op\": \"To Bech32\", \"args\": [\"bc\", \"Bech32\", \"Hex\", \"Generic\", 0]}]",
+      "error": {
+        "code": "E_ARG_INVALID"
+      }
+    },
+    {
+      "name": "From Bech32, no args gives raw output",
+      "input": "[{\"op\": \"From Bech32\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-bech32",
+            "args": {
+              "format": "raw"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "From Bech32, auto-detect to hex",
+      "input": "[{\"op\": \"From Bech32\", \"args\": [\"Auto-detect\", \"Hex\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-bech32",
+            "args": {
+              "encoding": "auto",
+              "format": "hex"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "From Bech32, Bech32m scriptPubKey",
+      "input": "[{\"op\": \"From Bech32\", \"args\": [\"Bech32m\", \"Bitcoin scriptPubKey\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-bech32",
+            "args": {
+              "encoding": "bech32m",
+              "format": "script-pubkey"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "From Bech32, HRP and hex",
+      "input": "[{\"op\": \"From Bech32\", \"args\": [\"Bech32\", \"HRP: Hex\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-bech32",
+            "args": {
+              "encoding": "bech32",
+              "format": "hrp-hex"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "From Bech32, JSON",
+      "input": "[{\"op\": \"From Bech32\", \"args\": [\"Auto-detect\", \"JSON\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-bech32",
+            "args": {
+              "encoding": "auto",
+              "format": "json"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "To BCD, CyberChef defaults",
+      "input": "[{\"op\": \"To BCD\", \"args\": [\"8 4 2 1\", true, false, \"Nibbles\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-bcd",
+            "args": {
+              "scheme": "8421",
+              "packed": true,
+              "signed": false,
+              "format": "nibbles"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "To BCD, signed 84-2-1 bytes",
+      "input": "[{\"op\": \"To BCD\", \"args\": [\"8 4 -2 -1\", false, true, \"Bytes\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-bcd",
+            "args": {
+              "scheme": "84-2-1",
+              "packed": false,
+              "signed": true,
+              "format": "bytes"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "From BCD, excess-3 raw",
+      "input": "[{\"op\": \"From BCD\", \"args\": [\"Excess-3\", true, false, \"Raw\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-bcd",
+            "args": {
+              "scheme": "excess-3",
+              "packed": true,
+              "signed": false,
+              "format": "raw"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "From BCD, IBM scheme",
+      "input": "[{\"op\": \"From BCD\", \"args\": [\"IBM 8 4 2 1\", true, true, \"Nibbles\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-bcd",
+            "args": {
+              "scheme": "ibm-8421",
+              "packed": true,
+              "signed": true,
+              "format": "nibbles"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "From BCD with an unknown scheme",
+      "input": "[{\"op\": \"From BCD\", \"args\": [\"5 4 2 1\", true, false, \"Nibbles\"]}]",
+      "error": {
+        "code": "E_ARG_INVALID"
+      }
+    },
+    {
+      "name": "Text-Integer Conversion to decimal",
+      "input": "[{\"op\": \"Text-Integer Conversion\", \"args\": [\"Decimal\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "text-integer",
+            "args": {
+              "output": "decimal"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Text-Integer Conversion to hexadecimal",
+      "input": "[{\"op\": \"Text-Integer Conversion\", \"args\": [\"Hexadecimal\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "text-integer",
+            "args": {
+              "output": "hex"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Text-Integer Conversion to string",
+      "input": "[{\"op\": \"Text-Integer Conversion\", \"args\": [\"String\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "text-integer",
+            "args": {
+              "output": "string"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "PEM to Hex",
+      "input": "[{\"op\": \"PEM to Hex\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "pem-to-hex"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Hex to PEM, default header",
+      "input": "[{\"op\": \"Hex to PEM\", \"args\": [\"CERTIFICATE\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "hex-to-pem",
+            "args": {
+              "header": "CERTIFICATE"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Hex to PEM, key header",
+      "input": "[{\"op\": \"Hex to PEM\", \"args\": [\"EC PRIVATE KEY\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "hex-to-pem",
+            "args": {
+              "header": "EC PRIVATE KEY"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Set Union, defaults",
+      "input": "[{\"op\": \"Set Union\", \"args\": [\"\\\\n\\\\n\", \",\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "set-union",
+            "args": {
+              "sample_delimiter": "\n\n",
+              "item_delimiter": ","
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Set Intersection, space items",
+      "input": "[{\"op\": \"Set Intersection\", \"args\": [\"\\\\n\\\\n\", \" \"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "set-intersection",
+            "args": {
+              "sample_delimiter": "\n\n",
+              "item_delimiter": " "
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Set Difference, custom sample delimiter",
+      "input": "[{\"op\": \"Set Difference\", \"args\": [\"whatever\", \",\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "set-difference",
+            "args": {
+              "sample_delimiter": "whatever",
+              "item_delimiter": ","
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Symmetric Difference, defaults",
+      "input": "[{\"op\": \"Symmetric Difference\", \"args\": [\"\\\\n\\\\n\", \",\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "symmetric-difference",
+            "args": {
+              "sample_delimiter": "\n\n",
+              "item_delimiter": ","
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Cartesian Product, hyphen items",
+      "input": "[{\"op\": \"Cartesian Product\", \"args\": [\"\\\\n\\\\n\", \"-\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "cartesian-product",
+            "args": {
+              "sample_delimiter": "\n\n",
+              "item_delimiter": "-"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Power Set, space items",
+      "input": "[{\"op\": \"Power Set\", \"args\": [\" \"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "power-set",
+            "args": {
+              "item_delimiter": " "
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Hamming Distance, bits of hex",
+      "input": "[{\"op\": \"Hamming Distance\", \"args\": [\"\\\\n\\\\n\", \"Bit\", \"Hex\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "hamming-distance",
+            "args": {
+              "delimiter": "\n\n",
+              "unit": "bit",
+              "input_type": "hex"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Hamming Distance, bytes of text",
+      "input": "[{\"op\": \"Hamming Distance\", \"args\": [\"\\\\n\", \"Byte\", \"Raw string\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "hamming-distance",
+            "args": {
+              "delimiter": "\n",
+              "unit": "byte",
+              "input_type": "text"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Hamming Distance, unknown unit",
+      "input": "[{\"op\": \"Hamming Distance\", \"args\": [\"\\\\n\\\\n\", \"Nibble\", \"Hex\"]}]",
+      "error": {
+        "code": "E_ARG_INVALID"
+      }
+    },
+    {
+      "name": "Levenshtein Distance, weighted",
+      "input": "[{\"op\": \"Levenshtein Distance\", \"args\": [\"\\\\n\", 1, 2, 3]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "levenshtein-distance",
+            "args": {
+              "delimiter": "\n",
+              "insertion": 1,
+              "deletion": 2,
+              "substitution": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Caret/M-decode",
+      "input": "[{\"op\": \"Caret/M-decode\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "caret-m-decode"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Rison Encode, URI",
+      "input": "[{\"op\": \"Rison Encode\", \"args\": [\"Encode URI\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-rison",
+            "args": {
+              "mode": "uri"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Rison Encode, object",
+      "input": "[{\"op\": \"Rison Encode\", \"args\": [\"Encode Object\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "to-rison",
+            "args": {
+              "mode": "object"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Rison Decode, array",
+      "input": "[{\"op\": \"Rison Decode\", \"args\": [\"Decode Array\"]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "from-rison",
+            "args": {
+              "mode": "array"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Rison Decode, unknown option",
+      "input": "[{\"op\": \"Rison Decode\", \"args\": [\"Decode Anything\"]}]",
+      "error": {
+        "code": "E_ARG_INVALID"
+      }
+    },
+    {
+      "name": "Encode NetBIOS Name, lower-case offset",
+      "input": "[{\"op\": \"Encode NetBIOS Name\", \"args\": [97]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "encode-netbios-name",
+            "args": {
+              "offset": 97
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Decode NetBIOS Name, default offset",
+      "input": "[{\"op\": \"Decode NetBIOS Name\", \"args\": [65]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "decode-netbios-name",
+            "args": {
+              "offset": 65
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Citrix CTX1 Encode",
+      "input": "[{\"op\": \"Citrix CTX1 Encode\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "citrix-ctx1-encode"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Citrix CTX1 Decode",
+      "input": "[{\"op\": \"Citrix CTX1 Decode\", \"args\": []}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "citrix-ctx1-decode"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Unicode Text Format, strikethrough",
+      "input": "[{\"op\": \"Unicode Text Format\", \"args\": [false, true]}]",
+      "output": {
+        "version": 1,
+        "steps": [
+          {
+            "op": "unicode-text-format",
+            "args": {
+              "underline": false,
+              "strikethrough": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
