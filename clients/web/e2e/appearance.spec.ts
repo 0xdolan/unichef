@@ -15,7 +15,7 @@ test('FR-017, FR-018: the appearance dialog switches theme and fonts, and they s
   // The defaults are Manrope and Source Code Pro.
   await expect
     .poll(() => page.evaluate(() => getComputedStyle(document.body).fontFamily))
-    .toMatch(/^"Manrope Variable"/);
+    .toMatch(/^"?Manrope Variable"?,/);
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => document.fonts.check('16px "Manrope Variable"'))).toBe(true);
 
@@ -42,7 +42,7 @@ test('FR-017, FR-018: the appearance dialog switches theme and fonts, and they s
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect
     .poll(() => page.evaluate(() => getComputedStyle(document.body).fontFamily))
-    .toMatch(/^"Inter Variable"/);
+    .toMatch(/^"?Inter Variable"?,/);
   await expect
     .poll(() =>
       page.evaluate(() =>
