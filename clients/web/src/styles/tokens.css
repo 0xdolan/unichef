@@ -17,11 +17,41 @@
   --error: #f87171;
   --on-primary: #11131a;
 
-  --font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Menlo, monospace;
+  /* FR-018: Manrope and Source Code Pro by default, self-hosted. The settings dialog replaces
+     both stacks on the root element; the system fallbacks cover scripts a font lacks. */
+  --font-ui: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Source Code Pro Variable', ui-monospace, 'Cascadia Code', Menlo, monospace;
   --radius: 6px;
   --gap: 12px;
   --transition: 120ms ease-out;
+
+  /* Spacing: a 4 px grid. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Type scale: about 1.2 between steps. */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 32px;
+  --text-glyph: 96px;
+
+  --radius-sm: 4px;
+  --radius-lg: 10px;
+  --radius-pill: 999px;
+  --shadow: 0 8px 24px rgb(0 0 0 / 35%);
+  --content-width: 1200px;
+  --reading-width: 72ch;
+  --control-height: 36px;
 }
 
 @media (prefers-color-scheme: light) {
@@ -40,6 +70,7 @@
     --warn: #a16207;
     --error: #b91c1c;
     --on-primary: #ffffff;
+    --shadow: 0 8px 24px rgb(27 31 42 / 12%);
   }
 }
 
@@ -58,6 +89,7 @@
   --warn: #a16207;
   --error: #b91c1c;
   --on-primary: #ffffff;
+  --shadow: 0 8px 24px rgb(27 31 42 / 12%);
 }
 
 @media (prefers-reduced-motion: reduce) {

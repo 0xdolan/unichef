@@ -221,5 +221,22 @@
   "ext.settings.maxRange": "Enter a whole number from {min} to {max}.",
   "ext.theme.system": "Follow the system",
   "ext.theme.dark": "Dark",
-  "ext.theme.light": "Light"
+  "ext.theme.light": "Light",
+  "appearance.open": "Appearance",
+  "appearance.title": "Appearance",
+  "appearance.theme": "Theme",
+  "appearance.theme.system": "System",
+  "appearance.theme.light": "Light",
+  "appearance.theme.dark": "Dark",
+  "appearance.textFont": "Text font",
+  "appearance.monoFont": "Code font",
+  "appearance.installed": "A font installed on this device…",
+  "appearance.installedName": "Font name, as your system lists it",
+  "appearance.installedHint": "If the device does not have it, the default font shows instead.",
+  "appearance.installedInvalid": "A font name cannot contain quotes, backslashes, semicolons, braces or angle brackets.",
+  "appearance.textSample": "The quick brown fox jumps over the lazy dog. 0123456789",
+  "appearance.monoSample": "0O 1lI |{}[] => U+202E \\u200B 0x7F",
+  "appearance.privacy": "Fonts load from UniChef itself, never from another site. Your choice is saved in this browser only.",
+  "appearance.reset": "Reset to defaults",
+  "appearance.close": "Done"
 }

@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from 'reac
 
 import { Workbench } from '../features/workbench/Workbench.js';
 import { t, type MessageKey } from '../i18n/index.js';
+import { AppearanceDialog } from './Appearance.js';
 import styles from './App.module.css';
 import { Brand } from './Brand.js';
 import { Footer } from './Footer.js';
@@ -100,6 +101,7 @@ export function App(): ReactNode {
   // Narrow screens fold the nav behind a menu button; it closes again on every navigation.
   const [menuOpen, setMenuOpen] = useState(false);
   const navId = useId();
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
   useEffect(() => {
     setMenuOpen(false);
   }, [route]);
@@ -138,7 +140,23 @@ export function App(): ReactNode {
             </a>
           ))}
         </nav>
+        <button
+          type="button"
+          className={styles.appearanceButton}
+          aria-haspopup="dialog"
+          onClick={() => {
+            setAppearanceOpen(true);
+          }}
+        >
+          {t('appearance.open')}
+        </button>
       </header>
+      <AppearanceDialog
+        open={appearanceOpen}
+        onClose={() => {
+          setAppearanceOpen(false);
+        }}
+      />
       <Suspense
         fallback={
           <main id="main" className={styles.notFound}>

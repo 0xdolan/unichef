@@ -26,6 +26,13 @@ body {
   font: 14px/1.5 var(--font-ui);
 }
 
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--font-mono);
+}
+
 button,
 input,
 select,
