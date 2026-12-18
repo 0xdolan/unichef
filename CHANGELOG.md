@@ -37,6 +37,7 @@ All notable changes to UniChef are recorded here. The format follows [Keep a Cha
 
 ### Fixed
 
+- **addons.mozilla.org submission:** AMO has no `GPL-3.0-or-later` licence, so the 1.0.0 submission was refused; the listing now names `GPL-3.0-only` (the GPL v3 that "or later" includes) and states the full licence in the developer comments. It also sets the slug `unichef`, the tags and a fuller description. The firefox job reads the listing files from the commit the workflow runs from, so an older tag can be resubmitted with a fixed listing.
 - **Release assets:** the Debian source tarball is now `unichef-src-<v>.tar.gz`. For a stable version it had the same name as the Python sdist (`unichef-1.0.0.tar.gz`), so the sdist replaced it on the GitHub Release and its `SHA256SUMS` line failed. `build-all` now stops if two assets share a name, and `debian/watch` looks for the new name.
 
 ## [1.0.0] - 2026-12-17

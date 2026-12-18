@@ -164,3 +164,61 @@ describe('firefox/store/screenshots.json', () => {
     }
   });
 });
+
+describe('firefox/store/amo-metadata.json', () => {
+  // AMO rejects values outside its own lists (the 1.0.0 submission failed on the SPDX
+  // "GPL-3.0-or-later", which AMO lacks). From addons-server constants/licenses.py and
+  // https://addons.mozilla.org/api/v5/addons/{categories,tags}/.
+  const LICENSES = [
+    'MPL-2.0',
+    'Apache-2.0',
+    'GPL-2.0-only',
+    'GPL-3.0-only',
+    'LGPL-2.1-only',
+    'LGPL-3.0-only',
+    'AGPL-3.0-only',
+    'MIT',
+    'ISC',
+    'BSD-2-Clause',
+    'MPL-1.1',
+  ];
+  const CATEGORIES = [
+    'alerts-updates',
+    'appearance',
+    'bookmarks',
+    'download-management',
+    'feeds-news-blogging',
+    'games-entertainment',
+    'language-support',
+    'other',
+    'photos-music-videos',
+    'privacy-security',
+    'search-tools',
+    'shopping',
+    'social-communication',
+    'tabs',
+    'web-development',
+  ];
+  const TAGS = ['privacy', 'security', 'search', 'translate', 'dark mode', 'word counter'];
+  const meta = JSON.parse(
+    readFileSync(`${ROOT}clients/extensions/firefox/store/amo-metadata.json`, 'utf8'),
+  ) as {
+    slug: string;
+    categories: { firefox: string[] };
+    tags: string[];
+    summary: Record<string, string>;
+    version: { license: string };
+  };
+
+  it('uses only values AMO accepts, and the slug the store-publish URL names', () => {
+    expect(LICENSES).toContain(meta.version.license);
+    for (const c of meta.categories.firefox) expect(CATEGORIES).toContain(c);
+    expect(meta.categories.firefox.length).toBeLessThanOrEqual(2);
+    for (const t of meta.tags) expect(TAGS).toContain(t);
+    expect(meta.slug).toBe('unichef');
+    const workflow = readFileSync(`${ROOT}.github/workflows/extensions.yml`, 'utf8');
+    expect(workflow).toContain(`addons.mozilla.org/firefox/addon/${meta.slug}/`);
+    // AMO caps the summary at 250 characters.
+    expect(meta.summary['en-US']?.length).toBeLessThanOrEqual(250);
+  });
+});
