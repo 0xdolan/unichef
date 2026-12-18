@@ -29,6 +29,10 @@ All notable changes to UniChef are recorded here. The format follows [Keep a Cha
 
 - **Web bundle (NFR-010):** the main thread no longer bundles the operation implementations. It reads operation metadata from a catalogue (`allOperationInfo`, `getOperationInfo`, `hasOperationInfo` in `@unichef/core`), a copy of `spec/ops.json` that `make ops` writes and the tests check against the registry; only the bake worker loads the code. Initial JS drops from about 252 KiB to 210 KiB gzipped. Recipe validation uses the catalogue too, and the two cores now have identical operation descriptions.
 
+### Removed
+
+- **Dependabot:** `.github/dependabot.yml` is gone and Dependabot alerts and security updates are off. Dependencies and action pins are updated by hand; `scripts/test_repo_policy.py` (SEC-008) fails if a Dependabot config comes back.
+
 ### Fixed
 
 - **Release assets:** the Debian source tarball is now `unichef-src-<v>.tar.gz`. For a stable version it had the same name as the Python sdist (`unichef-1.0.0.tar.gz`), so the sdist replaced it on the GitHub Release and its `SHA256SUMS` line failed. `build-all` now stops if two assets share a name, and `debian/watch` looks for the new name.
