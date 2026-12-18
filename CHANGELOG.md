@@ -4,6 +4,8 @@ All notable changes to UniChef are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [1.1.0-rc.1] - 2026-12-18
+
 ### Added
 
 - **GNOME Shell extension** (`clients/gnome`, FR-016): a top-bar popup for GNOME Shell 46 to 50
