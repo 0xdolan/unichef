@@ -45,7 +45,7 @@ expected=(
   "unichef-gnome-$v.zip"
   "unichef-safari-xcode-$v.zip"
   "unichef-web-$v.zip"
-  "unichef-$v.tar.gz"
+  "unichef-src-$v.tar.gz"
   "unichef-python.cdx.json"
   "unichef-core-npm.cdx.json"
   "SHA256SUMS"
