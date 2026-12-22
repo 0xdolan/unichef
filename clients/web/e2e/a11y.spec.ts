@@ -19,6 +19,7 @@ const ROUTES = [
   '#/regex?p=%5Cp%7BLu%7D&f=',
   '#/playground',
   '#/playground/to-hex',
+  '#/playground/sha1',
   '#/recipes',
   '#/about',
   '#/docs',

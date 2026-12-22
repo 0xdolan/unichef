@@ -29,7 +29,7 @@ export function Field({
   readonly hint?: ReactNode;
   /** Replaces the hint and marks the control invalid while set. */
   readonly error?: ReactNode;
-  readonly className?: string;
+  readonly className?: string | undefined;
   readonly children: (props: ControlProps) => ReactNode;
 }): ReactNode {
   const id = useId();

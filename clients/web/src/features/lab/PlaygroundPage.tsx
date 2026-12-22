@@ -2,7 +2,8 @@
 /**
  * Generated operation demos (`#/playground`, `#/playground/<op-id>`). Each page is built
  * from the op's metadata: description, types, the schema-driven argument form and its
- * examples (FR-030). No op needs page code of its own.
+ * examples (FR-030). No op needs page code of its own. Inputs sit beside the output on wide
+ * screens, and the index can be filtered (FR-027).
  */
 
 import {
@@ -14,7 +15,11 @@ import {
 } from '@unichef/core';
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 
-import { Breadcrumbs } from '../../components/Breadcrumbs.js';
+import { buttonClass, cx } from '../../components/Button.js';
+import { normalise } from '../../components/DataTable.js';
+import { Field } from '../../components/Field.js';
+import { Page, PageHead } from '../../components/Page.js';
+import { ResultPanel } from '../../components/ResultPanel.js';
 import { t } from '../../i18n/index.js';
 import { BAKE_MS, createBakeWorker } from '../../lib/baker.js';
 import { dishText } from '../../lib/format.js';
@@ -28,7 +33,7 @@ import {
 import { useApp } from '../../state/store.js';
 import { BakeClient, type WorkerLike } from '../../worker/client.js';
 import { ArgField } from '../args/ArgField.js';
-import styles from './Lab.module.css';
+import styles from './Tools.module.css';
 import { useWorkbenchHref } from './links.js';
 
 export const RUN_MS = 300;
@@ -116,124 +121,194 @@ function Demo({
   );
   const href = useWorkbenchHref(doc, input);
 
+  const done = output?.state === 'done' ? output.text : null;
+  const crumbs = [{ label: t('playground.title'), href: '#/playground' }, { label: op.name }];
+
   return (
     <>
-      <p>{op.description}</p>
-      <dl className={styles.facts}>
-        <dt>{t('playground.id')}</dt>
-        <dd className={styles.mono}>{op.id}</dd>
-        <dt>{t('playground.category')}</dt>
-        <dd>{op.category}</dd>
-        <dt>{t('playground.types')}</dt>
-        <dd className={styles.mono}>
-          {op.inputType} → {op.outputType}
-        </dd>
-      </dl>
+      <PageHead
+        title={op.name}
+        lead={op.description}
+        crumbs={crumbs}
+        aside={
+          href !== null && (
+            <a className={buttonClass({ size: 'sm', variant: 'primary' })} href={href}>
+              {t('playground.open')}
+            </a>
+          )
+        }
+      >
+        <ul className={styles.chips} aria-label={t('playground.about')}>
+          <li className={cx(styles.chip, styles.mono)} title={t('playground.id')}>
+            {op.id}
+          </li>
+          <li className={styles.chip} title={t('playground.category')}>
+            {op.category}
+          </li>
+          <li className={cx(styles.chip, styles.mono)} title={t('playground.types')}>
+            {op.inputType} → {op.outputType}
+          </li>
+        </ul>
+      </PageHead>
 
-      {op.examples.length > 0 && (
-        <>
-          <h2 className={styles.subtitle}>{t('playground.examples')}</h2>
-          <ul className={styles.chips}>
-            {op.examples.map((example, i) => (
-              <li key={i}>
-                <button
-                  type="button"
-                  className={styles.button}
-                  title={`${example.input} → ${example.output}`}
-                  onClick={() => {
-                    const [loaded] = stepsFromDoc({
-                      version: 1,
-                      steps: [{ op: op.id, args: example.args }],
-                    });
-                    if (loaded !== undefined) setStep(loaded);
-                    setInput(example.input);
+      <div className={styles.layout}>
+        <section className={styles.card} aria-labelledby={`${id}-inputs`}>
+          <h2 id={`${id}-inputs`} className={styles.cardTitle}>
+            {t('input.title')}
+          </h2>
+          {op.examples.length > 0 && (
+            <div>
+              <h3 className="visually-hidden">{t('playground.examples')}</h3>
+              <ul className={styles.chips} aria-label={t('playground.examples')}>
+                {op.examples.map((example, i) => (
+                  <li key={i}>
+                    <button
+                      type="button"
+                      className={styles.example}
+                      title={`${example.input} → ${example.output}`}
+                      onClick={() => {
+                        const [loaded] = stepsFromDoc({
+                          version: 1,
+                          steps: [{ op: op.id, args: example.args }],
+                        });
+                        if (loaded !== undefined) setStep(loaded);
+                        setInput(example.input);
+                      }}
+                    >
+                      {clip(example.input)} → {clip(example.output)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {op.args.length > 0 && (
+            <fieldset className={cx(styles.flags, styles.args)}>
+              <legend>{t('playground.args')}</legend>
+              {op.args.map((spec) => (
+                <ArgField
+                  key={spec.name}
+                  id={`${id}-${spec.name}`}
+                  spec={spec}
+                  value={step.args[spec.name]}
+                  onChange={(value) => {
+                    setStep((s) => ({ ...s, args: { ...s.args, [spec.name]: value } }));
                   }}
-                >
-                  {clip(example.input)} → {clip(example.output)}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+                  renderSteps={() => <p className={styles.muted}>{t('playground.nested')}</p>}
+                />
+              ))}
+            </fieldset>
+          )}
 
-      {op.args.length > 0 && (
-        <>
-          <h2 className={styles.subtitle}>{t('playground.args')}</h2>
-          <div className={styles.args}>
-            {op.args.map((spec) => (
-              <ArgField
-                key={spec.name}
-                id={`${id}-${spec.name}`}
-                spec={spec}
-                value={step.args[spec.name]}
-                onChange={(value) => {
-                  setStep((s) => ({ ...s, args: { ...s.args, [spec.name]: value } }));
+          <Field label={t('playground.text')}>
+            {(props) => (
+              <textarea
+                {...props}
+                className={cx(props.className, styles.mono)}
+                rows={6}
+                spellCheck={false}
+                dir="auto"
+                value={input}
+                onChange={(e) => {
+                  setInput(e.target.value);
                 }}
-                renderSteps={() => <p className={styles.muted}>{t('playground.nested')}</p>}
               />
-            ))}
-          </div>
-        </>
-      )}
+            )}
+          </Field>
+        </section>
 
-      <label className={styles.subtitle} htmlFor={`${id}-input`}>
-        {t('input.title')}
-      </label>
-      <textarea
-        id={`${id}-input`}
-        className={`${styles.input} ${styles.mono}`}
-        rows={4}
-        spellCheck={false}
-        value={input}
-        onChange={(e) => {
-          setInput(e.target.value);
-        }}
-      />
-      <h2 className={styles.subtitle}>{t('output.title')}</h2>
-      <div role="status" data-status className={styles.status}>
-        {output?.state === 'running' && <p className={styles.muted}>{t('bake.baking')}</p>}
-        {output?.state === 'done' && (
-          <p className={styles.muted}>{t('bake.done', { ms: Math.round(output.ms) })}</p>
-        )}
-        {output?.state === 'error' && (
-          <p className={styles.error}>
-            <span className={styles.mono}>{output.code}</span> {output.message}
-          </p>
-        )}
+        <ResultPanel
+          title={t('output.title')}
+          {...(done === null
+            ? {}
+            : {
+                copy: done,
+                onUse: () => {
+                  setInput(done);
+                },
+              })}
+          {...(href === null ? {} : { share: () => new URL(href, window.location.href).href })}
+        >
+          <div role="status" data-status className={styles.status}>
+            {output?.state === 'running' && <p className={styles.muted}>{t('bake.baking')}</p>}
+            {output?.state === 'done' && (
+              <p className={styles.muted}>{t('bake.done', { ms: Math.round(output.ms) })}</p>
+            )}
+            {output?.state === 'error' && (
+              <p className={styles.error}>
+                <span className={styles.mono}>{output.code}</span> {output.message}
+              </p>
+            )}
+          </div>
+          <pre className={styles.text} dir="auto">
+            {done ?? ''}
+          </pre>
+        </ResultPanel>
       </div>
-      <pre className={styles.output}>{output?.state === 'done' ? output.text : ''}</pre>
-      {href !== null && (
-        <a className={styles.button} href={href}>
-          {t('playground.open')}
-        </a>
-      )}
     </>
   );
 }
 
 function Index(): ReactNode {
+  const [query, setQuery] = useState('');
+  const all = allOperationInfo();
+  const needle = normalise(query);
+  const shown = all.filter(
+    (op) =>
+      needle === '' ||
+      [op.id, op.name, op.category, op.description].some((v) => normalise(v).includes(needle)),
+  );
   const groups = new Map<string, OperationInfo[]>();
-  for (const op of allOperationInfo()) {
+  for (const op of shown) {
     const group = groups.get(op.category);
     if (group === undefined) groups.set(op.category, [op]);
     else group.push(op);
   }
   return (
     <>
-      <p className={styles.muted}>{t('playground.intro')}</p>
-      {[...groups].map(([category, ops]) => (
-        <section key={category}>
-          <h2 className={styles.subtitle}>{category}</h2>
-          <ul className={styles.chips}>
-            {ops.map((op) => (
-              <li key={op.id}>
-                <a href={`#/playground/${op.id}`}>{op.name}</a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      <PageHead title={t('playground.title')} lead={t('playground.intro')}>
+        <Field label={t('playground.filter')}>
+          {(props) => (
+            <input
+              {...props}
+              type="search"
+              spellCheck={false}
+              autoComplete="off"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+              }}
+            />
+          )}
+        </Field>
+        <p className={styles.muted} role="status">
+          {t('playground.count', {
+            shown: shown.length.toLocaleString(),
+            total: all.length.toLocaleString(),
+          })}
+        </p>
+      </PageHead>
+      {shown.length === 0 && <p className={styles.muted}>{t('playground.none')}</p>}
+      <div className={styles.categories}>
+        {[...groups].map(([category, ops]) => (
+          <section key={category} className={styles.card} aria-label={category}>
+            <div className={styles.categoryHead}>
+              <h2 className={styles.cardTitle}>{category}</h2>
+              <span className={styles.chip}>{ops.length}</span>
+            </div>
+            <ul className={styles.ops}>
+              {ops.map((op) => (
+                <li key={op.id}>
+                  <a href={`#/playground/${op.id}`} title={op.description}>
+                    {op.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
     </>
   );
 }
@@ -246,18 +321,16 @@ export function PlaygroundPage({
   readonly createWorker?: () => WorkerLike;
 }): ReactNode {
   const op = param !== '' && hasOperationInfo(param) ? getOperationInfo(param) : null;
+  if (op !== null)
+    return (
+      <Page>
+        <Demo key={op.id} op={op} create={createWorker} />
+      </Page>
+    );
   return (
-    <main id="main" className={styles.page}>
-      {op !== null && (
-        <Breadcrumbs
-          items={[{ label: t('playground.title'), href: '#/playground' }, { label: op.name }]}
-        />
-      )}
-      <h1 className={styles.title}>{op?.name ?? t('playground.title')}</h1>
-      {param !== '' && op === null && (
-        <p className={styles.error}>{t('playground.unknown', { id: param })}</p>
-      )}
-      {op === null ? <Index /> : <Demo key={op.id} op={op} create={createWorker} />}
-    </main>
+    <Page>
+      {param !== '' && <p className={styles.error}>{t('playground.unknown', { id: param })}</p>}
+      <Index />
+    </Page>
   );
 }

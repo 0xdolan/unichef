@@ -54,7 +54,7 @@ interface CopyButtonProps extends ButtonLook {
   /** The accessible name, when the visible label alone is too short to say what is copied. */
   readonly 'aria-label'?: string;
   readonly disabled?: boolean;
-  readonly className?: string;
+  readonly className?: string | undefined;
 }
 
 export function CopyButton({
@@ -92,7 +92,7 @@ interface ShareButtonProps extends ButtonLook {
   readonly url?: CopySource;
   readonly title?: string;
   readonly disabled?: boolean;
-  readonly className?: string;
+  readonly className?: string | undefined;
 }
 
 export function ShareButton({ url, title, iconOnly, ...look }: ShareButtonProps): ReactNode {

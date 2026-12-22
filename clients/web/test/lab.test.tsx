@@ -3,7 +3,7 @@
 
 import { resolve } from 'node:path';
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { allOperations, bake, makeDish, parseRecipe, VERSION } from '@unichef/core';
 import { UCD_VERSION } from '@unichef/core/unicode/index.js';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -237,6 +237,73 @@ describe('playground (FR-030)', () => {
   it('says when the operation does not exist', async () => {
     open('#/playground/no-such-op');
     expect(await screen.findByText('There is no operation “no-such-op”.')).toBeTruthy();
+  });
+});
+
+describe('tool pages (FR-027)', () => {
+  it('FR-027: the regex results copy their matches and the table filters them', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.assign(navigator, { clipboard: { writeText } });
+    open('#/regex?p=%5Cp%7BLu%7D%2B&f=');
+    await screen.findByText(/2 matches/);
+    const matches = screen.getByRole('region', { name: 'Matches' });
+    fireEvent.click(within(matches).getByRole('button', { name: 'Copy' }));
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith('C\nCAFÉ');
+    });
+    const table = screen.getByRole('table', { name: /Every match/ });
+    expect(within(table).getAllByRole('row')).toHaveLength(3);
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Filter matches' }), {
+      target: { value: 'café' },
+    });
+    await waitFor(() => {
+      expect(within(table).getAllByRole('row')).toHaveLength(2);
+    });
+    expect(screen.getByRole('button', { name: 'Share' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copy translated pattern' })).toBeTruthy();
+  });
+
+  it('FR-027: the playground index filters operations', async () => {
+    open('#/playground');
+    const filter = await screen.findByRole('searchbox', { name: 'Filter operations' });
+    fireEvent.change(filter, { target: { value: 'base64' } });
+    const links = screen
+      .getAllByRole('link')
+      .filter((a) => a.getAttribute('href')?.startsWith('#/playground/'));
+    expect(links.length).toBeGreaterThan(0);
+    expect(links.length).toBeLessThan(allOperations().length);
+    expect(links.map((a) => a.getAttribute('href'))).toContain('#/playground/to-base64');
+    fireEvent.change(filter, { target: { value: 'zzzz-no-op' } });
+    expect(screen.getByText('No operation matches.')).toBeTruthy();
+  });
+
+  it('FR-027: a playground output copies and feeds back as the input', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.assign(navigator, { clipboard: { writeText } });
+    const workers = fakeWorkers();
+    window.location.hash = '#/playground/to-hex';
+    const { PlaygroundPage } = await import('../src/features/lab/PlaygroundPage.js');
+    render(<PlaygroundPage param="to-hex" createWorker={workers.create} />);
+    await act(() => vi.advanceTimersByTimeAsync(400));
+    const sent = workers.all[0]?.lastBake();
+    act(() => {
+      workers.all[0]?.emit({
+        kind: 'done',
+        id: sent?.id ?? 0,
+        output: makeDish('string', '48 69'),
+        warnings: [],
+        ms: 1,
+      });
+    });
+    const output = screen.getByRole('region', { name: 'Output' });
+    fireEvent.click(within(output).getByRole('button', { name: 'Copy' }));
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith('48 69');
+    });
+    fireEvent.click(within(output).getByRole('button', { name: 'Use as input' }));
+    expect(screen.getByRole('textbox', { name: 'Input text' })).toHaveProperty('value', '48 69');
+    expect(await within(output).findByRole('button', { name: 'Share' })).toBeTruthy();
   });
 });
 
