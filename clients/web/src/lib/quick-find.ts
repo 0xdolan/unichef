@@ -4,7 +4,7 @@
  * anything else searches the character list with the §4.8 query language.
  */
 
-import { charHref } from './ucd.js';
+import { charHref } from './codepoint.js';
 
 const MAX_CODE_POINT = 0x10ffff;
 

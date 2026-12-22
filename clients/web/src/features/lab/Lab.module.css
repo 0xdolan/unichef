@@ -20,7 +20,6 @@
   font-weight: 600;
 }
 
-
 .page a {
   color: var(--primary);
 }
@@ -30,7 +29,6 @@
   color: var(--muted);
 }
 
-
 .visuallyHidden {
   position: absolute;
   width: 1px;
@@ -39,7 +37,6 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-
 
 .button {
   align-self: flex-start;
@@ -95,4 +92,3 @@
   font-family: var(--font-mono);
   font-size: 12px;
 }
-
