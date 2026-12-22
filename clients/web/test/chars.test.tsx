@@ -65,7 +65,7 @@ describe('character pages', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     try {
       open('#/chars');
-      fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'gc=' } });
+      fireEvent.change(within(screen.getByRole('main')).getByRole('searchbox'), { target: { value: 'gc=' } });
       expect(window.location.hash).toBe('#/chars');
       act(() => {
         vi.advanceTimersByTime(SEARCH_MS);
@@ -112,7 +112,7 @@ describe('character pages', () => {
   it('lists and filters blocks, and opens one by its loose name', async () => {
     open('#/blocks');
     expect(await screen.findByRole('link', { name: 'Basic Latin' })).toBeTruthy();
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'greek-and' } });
+    fireEvent.change(within(screen.getByRole('main')).getByRole('searchbox'), { target: { value: 'greek-and' } });
     expect(screen.getAllByRole('row')).toHaveLength(2);
     cleanup();
     open('#/blocks/basic_latin');

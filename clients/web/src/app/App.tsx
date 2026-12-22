@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { lazy, Suspense, useEffect, useId, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 
 import { Workbench } from '../features/workbench/Workbench.js';
-import { t, type MessageKey } from '../i18n/index.js';
+import { t } from '../i18n/index.js';
 import { AppearanceDialog } from './Appearance.js';
 import styles from './App.module.css';
-import { Brand } from './Brand.js';
 import { Footer } from './Footer.js';
+import { Header } from './Header.js';
 import { Tour } from './Tour.js';
 import { UpdateNotice } from './UpdateNotice.js';
 import { useRoute } from './router.js';
@@ -40,18 +40,6 @@ const DocsPage = lazy(() =>
 const AboutPage = lazy(() =>
   import('../features/lab/AboutPage.js').then((m) => ({ default: m.AboutPage })),
 );
-
-const NAV: readonly (readonly [string, MessageKey, readonly string[]])[] = [
-  ['#/', 'nav.workbench', ['']],
-  ['#/chars', 'nav.chars', ['chars', 'char']],
-  ['#/blocks', 'nav.blocks', ['blocks']],
-  ['#/scripts', 'nav.scripts', ['scripts']],
-  ['#/regex', 'nav.regex', ['regex']],
-  ['#/playground', 'nav.playground', ['playground']],
-  ['#/recipes', 'nav.recipes', ['recipes']],
-  ['#/docs', 'nav.docs', ['docs']],
-  ['#/about', 'nav.about', ['about']],
-];
 
 function decode(param: string): string {
   try {
@@ -98,59 +86,18 @@ export function App(): ReactNode {
   // `/blocks/Basic_Latin` → section `blocks`, param `Basic_Latin`.
   const [, section = '', ...rest] = route.split('/');
   const param = decode(rest.join('/'));
-  // Narrow screens fold the nav behind a menu button; it closes again on every navigation.
-  const [menuOpen, setMenuOpen] = useState(false);
-  const navId = useId();
   const [appearanceOpen, setAppearanceOpen] = useState(false);
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [route]);
   return (
     <div className={styles.app}>
       <a className={styles.skip} href="#main">
         {t('app.skip')}
       </a>
-      <header className={styles.header}>
-        <Brand />
-        <button
-          type="button"
-          className={styles.menuButton}
-          aria-expanded={menuOpen}
-          aria-controls={navId}
-          onClick={() => {
-            setMenuOpen((open) => !open);
-          }}
-        >
-          <span aria-hidden="true" className={styles.menuIcon} />
-          {t('nav.menu')}
-        </button>
-        <nav
-          id={navId}
-          aria-label={t('nav.main')}
-          className={styles.nav}
-          data-open={menuOpen || undefined}
-        >
-          {NAV.map(([href, key, sections]) => (
-            <a
-              key={href}
-              href={href}
-              aria-current={sections.includes(section) ? 'page' : undefined}
-            >
-              {t(key)}
-            </a>
-          ))}
-        </nav>
-        <button
-          type="button"
-          className={styles.appearanceButton}
-          aria-haspopup="dialog"
-          onClick={() => {
-            setAppearanceOpen(true);
-          }}
-        >
-          {t('appearance.open')}
-        </button>
-      </header>
+      <Header
+        section={section}
+        onAppearance={() => {
+          setAppearanceOpen(true);
+        }}
+      />
       <AppearanceDialog
         open={appearanceOpen}
         onClose={() => {

@@ -28,6 +28,7 @@ All notable changes to UniChef are recorded here. The format follows [Keep a Cha
 
 - **Appearance dialog in the web app** (FR-017, FR-018): a header button opens a dialog with a System, Light or Dark theme, a text font and a code font. Manrope and Source Code Pro are the new defaults, bundled and cached for offline use. Fifteen other text fonts and seven other code fonts (all OFL, served from UniChef's own origin, SEC-002) download on first pick, and any font installed on the device can be used by name. The choice is saved in the browser and applied before the first render.
 - **Design tokens:** spacing, type, radius and shadow scales in `tokens.css`, the base for the redesigned pages.
+- **New web app header and footer** (FR-019): the header has pill-style navigation, a character finder and a one-click theme button (System, Light, Dark) beside the Appearance button. The finder opens a character's page for `U+0645`, `0x645` or a single character, searches the character list for anything else, and `/` focuses it. Below 1180 px the nav folds behind a menu that opens as a grid; on phones the finder folds in with it. The footer keeps the credit line and adds Downloads, Licence and Privacy links.
 
 ### Changed
 

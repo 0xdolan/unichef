@@ -4,14 +4,14 @@
  * once and is saved in this browser; nothing leaves the device.
  */
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 import { t } from '../i18n/index.js';
 import {
   DEFAULT_APPEARANCE,
-  applyAppearance,
-  loadAppearance,
-  saveAppearance,
+  currentAppearance,
+  setAppearance,
+  subscribeAppearance,
   type Appearance,
   type Theme,
 } from '../lib/appearance.js';
@@ -101,6 +101,10 @@ function FontPicker({
   );
 }
 
+/** The live appearance; re-renders when any control changes it. */
+export const useAppearance = (): Appearance =>
+  useSyncExternalStore(subscribeAppearance, currentAppearance);
+
 export function AppearanceDialog({
   open,
   onClose,
@@ -110,7 +114,7 @@ export function AppearanceDialog({
 }): ReactNode {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
-  const [appearance, setAppearance] = useState<Appearance>(loadAppearance);
+  const appearance = useAppearance();
   // Remount the font pickers after a reset, so their typed names clear too.
   const [generation, setGeneration] = useState(0);
 
@@ -122,9 +126,7 @@ export function AppearanceDialog({
   }, [open]);
 
   const update = (next: Appearance) => {
-    setAppearance(next);
-    saveAppearance(next);
-    void applyAppearance(next);
+    void setAppearance(next);
   };
 
   return (

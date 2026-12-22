@@ -8,7 +8,7 @@ test('FR-005: look up U+0645 by code point and by a loose name', async ({ page }
   await expect(page.getByText('Arabic', { exact: true }).first()).toBeVisible();
 
   await page.goto('./#/chars');
-  await page.getByRole('searchbox').fill('arabic_letter-meem');
+  await page.getByRole('main').getByRole('searchbox').fill('arabic_letter-meem');
   await page.getByRole('link', { name: 'U+0645', exact: true }).click();
   await expect(page).toHaveURL(/#\/char\/U\+0645$/);
 });

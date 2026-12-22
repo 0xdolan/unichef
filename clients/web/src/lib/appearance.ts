@@ -71,13 +71,58 @@ export function loadAppearance(): Appearance {
   }
 }
 
-export function saveAppearance(a: Appearance): void {
+/** Saves `a`; false when storage is full or blocked, so the choice lasts until a reload. */
+export function saveAppearance(a: Appearance): boolean {
   try {
     localStorage.setItem(APPEARANCE_KEY, JSON.stringify(a));
+    return true;
   } catch {
-    // Storage may be full or blocked; the choice still applies until the page reloads.
+    return false;
   }
 }
+
+function readRaw(): string | null {
+  try {
+    return localStorage.getItem(APPEARANCE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/*
+ * One shared value for every control that changes the appearance (the header's theme button
+ * and the dialog, FR-017). It keeps what was set even when storage refuses it, and re-reads
+ * storage only when something else has changed it there.
+ */
+let state: { readonly raw: string | null; readonly value: Appearance } | null = null;
+const listeners = new Set<() => void>();
+
+export function currentAppearance(): Appearance {
+  const raw = readRaw();
+  if (state?.raw !== raw) state = { raw, value: parseAppearance(raw) };
+  return state.value;
+}
+
+export function subscribeAppearance(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/** Saves, applies and announces a new appearance. Resolves when its fonts are ready. */
+export function setAppearance(next: Appearance): Promise<void> {
+  saveAppearance(next);
+  state = { raw: readRaw(), value: next };
+  for (const listener of listeners) listener();
+  return applyAppearance(next);
+}
+
+const THEME_ORDER: readonly Theme[] = ['system', 'light', 'dark'];
+
+/** The theme after `theme` in the header button's cycle: system, light, dark, system. */
+export const nextTheme = (theme: Theme): Theme =>
+  THEME_ORDER[(THEME_ORDER.indexOf(theme) + 1) % THEME_ORDER.length] ?? 'system';
 
 async function loadFont(kind: FontKind, setting: FontSetting): Promise<void> {
   if (setting.source !== 'curated') return;
