@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
+import { CopyButton } from '../../components/copy.js';
 import { t } from '../../i18n/index.js';
 import { currentFragment } from '../../lib/url-state.js';
 import { hasSecrets } from '../../state/recipe.js';
@@ -17,15 +18,10 @@ export function RecipePane({ onBake }: { readonly onBake: () => void }): ReactNo
   const setAutoBake = useApp((s) => s.setAutoBake);
   const shareSecrets = useApp((s) => s.shareSecrets);
   const setShareSecrets = useApp((s) => s.setShareSecrets);
-  const [copied, setCopied] = useState(false);
-  const copyLink = async () => {
+  const link = async (): Promise<string> => {
     const url = new URL(window.location.href);
     url.hash = await currentFragment();
-    await navigator.clipboard.writeText(url.href);
-    setCopied(true);
-    setTimeout(() => {
-      setCopied(false);
-    }, 1500);
+    return url.href;
   };
   return (
     <section className={styles.pane} aria-labelledby="recipe-title">
@@ -34,14 +30,13 @@ export function RecipePane({ onBake }: { readonly onBake: () => void }): ReactNo
           {t('recipe.title')}
         </h2>
         <ImportDialog />
-        <button
-          type="button"
-          className={styles.button}
-          onClick={() => void copyLink()}
+        <CopyButton
+          size="sm"
+          text={link}
           disabled={steps.length === 0}
-        >
-          {copied ? t('recipe.linkCopied') : t('recipe.copyLink')}
-        </button>
+          label={t('recipe.copyLink')}
+          copiedLabel={t('recipe.linkCopied')}
+        />
         <button
           type="button"
           className={styles.button}

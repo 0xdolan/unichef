@@ -1,0 +1,239 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The page header (FR-019). One row on wide screens; nav, then finder, fold away on narrower ones. */
+
+.header {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 56px;
+  padding: var(--space-2) max(var(--space-4), env(safe-area-inset-right)) var(--space-2)
+    max(var(--space-4), env(safe-area-inset-left));
+  padding-top: max(var(--space-2), env(safe-area-inset-top));
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: saturate(140%) blur(8px);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  font-size: var(--text-md);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--transition),
+    color var(--transition);
+}
+
+.nav a:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.nav a[aria-current='page'] {
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.nav a:focus-visible,
+.icon:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* The finder takes the room the nav leaves, between a usable minimum and a comfortable width. */
+.find {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 320px;
+  min-width: 160px;
+  height: var(--control-height);
+  margin-inline-start: auto;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--muted);
+  transition: border-color var(--transition);
+}
+
+.find:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+.find svg {
+  flex: none;
+}
+
+.find input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-md);
+  outline: none;
+}
+
+.find input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+.key {
+  flex: none;
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 18px;
+}
+
+.find:focus-within .key {
+  display: none;
+}
+
+.tools {
+  display: flex;
+  flex: none;
+  gap: var(--space-1);
+}
+
+.icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background-color var(--transition),
+    color var(--transition);
+}
+
+.icon:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.menu {
+  display: none;
+}
+
+/* Mid-width: the nav folds behind the menu button; the finder stays in the row. */
+@media (width < 1180px) {
+  .header {
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .find {
+    order: 1;
+  }
+
+  .tools {
+    order: 2;
+  }
+
+  .menu {
+    display: inline-grid;
+    order: 3;
+    border-color: var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .nav {
+    order: 4;
+    display: none;
+    flex-basis: 100%;
+    gap: 2px var(--space-2);
+    padding-bottom: var(--space-2);
+  }
+
+  /* Open, the links fill the width in as many columns as fit. */
+  .header[data-open] .nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+
+  .nav a {
+    min-height: 44px;
+    border-radius: var(--radius);
+    font-size: var(--text-lg);
+  }
+
+  .nav a[aria-current='page'] {
+    box-shadow: inset 3px 0 0 var(--primary);
+  }
+}
+
+/* Narrow screens scroll as a whole, so the header sticks. */
+@media (width < 900px) {
+  .header {
+    position: sticky;
+    top: 0;
+  }
+
+  .icon {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Phones: the finder folds in with the nav, above it, so the closed header is one row. */
+@media (width < 640px) {
+  .tools {
+    margin-inline-start: auto;
+  }
+
+  .find {
+    order: 4;
+    display: none;
+    flex-basis: 100%;
+    max-width: none;
+    height: 44px;
+  }
+
+  .header[data-open] .find {
+    display: flex;
+  }
+
+  .find input {
+    font-size: var(--text-lg);
+  }
+
+  .key {
+    display: none;
+  }
+
+  .nav {
+    order: 5;
+  }
+}

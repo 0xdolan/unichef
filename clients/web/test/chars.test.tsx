@@ -31,7 +31,9 @@ function open(hash: string) {
   );
 }
 
-const cells = async () => within(await screen.findByRole('list')).findAllByRole('listitem');
+// The grid is the named list; a breadcrumb trail's list has no name of its own.
+const cells = async () =>
+  within(await screen.findByRole('list', { name: /./ })).findAllByRole('listitem');
 
 describe('character pages', () => {
   it('parses code point routes', () => {
@@ -65,7 +67,9 @@ describe('character pages', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     try {
       open('#/chars');
-      fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'gc=' } });
+      fireEvent.change(within(screen.getByRole('main')).getByRole('searchbox'), {
+        target: { value: 'gc=' },
+      });
       expect(window.location.hash).toBe('#/chars');
       act(() => {
         vi.advanceTimersByTime(SEARCH_MS);
@@ -89,11 +93,69 @@ describe('character pages', () => {
       await screen.findByRole('heading', { level: 1, name: /ARABIC LETTER MEEM/ }),
     ).toBeTruthy();
     expect(screen.getByText('General category').nextSibling?.textContent).toBe('Lo');
-    expect(screen.getByRole('link', { name: 'Arabic' })).toHaveProperty('hash', '#/blocks/Arabic');
-    expect(screen.getByRole('link', { name: 'Arab' })).toHaveProperty('hash', '#/scripts/Arab');
+    expect(screen.getAllByRole('link', { name: 'Arabic' })[0]).toHaveProperty(
+      'hash',
+      '#/blocks/Arabic',
+    );
+    expect(screen.getAllByRole('link', { name: 'Arab' })[0]).toHaveProperty(
+      'hash',
+      '#/scripts/Arab',
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Copy the html-hex escape' }));
     expect(writeText).toHaveBeenCalledWith('&#x645;');
-    expect(screen.getByRole('link', { name: '← U+0644' })).toBeTruthy();
+  });
+
+  it('groups the fields, copies each form and steps between characters (FR-024)', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.assign(navigator, { clipboard: { writeText } });
+    open('#/char/U+0041');
+    await screen.findByRole('heading', { level: 1, name: 'U+0041 LATIN CAPITAL LETTER A' });
+    for (const group of ['Identity', 'Classification', 'Behaviour', 'Encoding', 'Escapes'])
+      expect(screen.getByRole('heading', { level: 2, name: group })).toBeTruthy();
+    const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    expect(within(trail).getByRole('link', { name: 'Basic Latin' })).toHaveProperty(
+      'hash',
+      '#/blocks/Basic_Latin',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Copy character' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy U+0041' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy the UTF-8' }));
+    expect(writeText.mock.calls).toEqual([['A'], ['U+0041'], ['41']]);
+
+    const pager = screen.getByRole('navigation', { name: 'Character navigation' });
+    expect(within(pager).getByRole('link', { name: 'Previous U+0040' })).toHaveProperty(
+      'hash',
+      '#/char/U+0040',
+    );
+    expect(within(pager).getByRole('link', { name: 'Next U+0042' })).toBeTruthy();
+    expect(within(pager).getByRole('link', { name: 'All characters' })).toHaveProperty(
+      'hash',
+      '#/chars',
+    );
+    expect(screen.getByRole('link', { name: 'Compare' })).toHaveProperty(
+      'hash',
+      '#/compare/U+0041',
+    );
+
+    act(() => {
+      fireEvent.keyDown(window, { key: 'ArrowRight' });
+    });
+    expect(window.location.hash).toBe('#/char/U+0042');
+    await screen.findByRole('heading', { level: 1, name: /LATIN CAPITAL LETTER B/ });
+    // A field keeps its arrow keys.
+    const field = within(screen.getByRole('search')).getByRole('searchbox');
+    fireEvent.keyDown(field, { key: 'ArrowLeft' });
+    expect(window.location.hash).toBe('#/char/U+0042');
+    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    expect(window.location.hash).toBe('#/char/U+0041');
+  });
+
+  it('draws a stand-in for a character with no visible form (FR-024)', async () => {
+    open('#/char/U+0000');
+    await screen.findByRole('heading', { level: 1, name: 'U+0000 NULL' });
+    expect(screen.getByText('NUL', { selector: '[data-stand-in]' })).toBeTruthy();
+    expect(screen.getByText(/has no visible form/)).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /^Previous/ })).toBeNull();
   });
 
   it('links straight to a character whose name matches the words', async () => {
@@ -112,7 +174,9 @@ describe('character pages', () => {
   it('lists and filters blocks, and opens one by its loose name', async () => {
     open('#/blocks');
     expect(await screen.findByRole('link', { name: 'Basic Latin' })).toBeTruthy();
-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'greek-and' } });
+    fireEvent.change(within(screen.getByRole('main')).getByRole('searchbox'), {
+      target: { value: 'greek-and' },
+    });
     expect(screen.getAllByRole('row')).toHaveLength(2);
     cleanup();
     open('#/blocks/basic_latin');

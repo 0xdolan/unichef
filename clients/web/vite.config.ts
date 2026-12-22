@@ -134,7 +134,19 @@ const pwa = VitePWA({
     ],
   },
   workbox: {
-    globPatterns: ['**/*.{html,js,css,svg,gz,png,ico}'],
+    // FR-018: the default fonts are app shell; the other curated fonts are cached on first use.
+    globPatterns: [
+      '**/*.{html,js,css,svg,gz,png,ico}',
+      'assets/manrope-*.woff2',
+      'assets/source-code-pro-*.woff2',
+    ],
+    runtimeCaching: [
+      {
+        urlPattern: ({ sameOrigin, url }) => sameOrigin && url.pathname.endsWith('.woff2'),
+        handler: 'CacheFirst',
+        options: { cacheName: 'unichef-fonts', expiration: { maxEntries: 200 } },
+      },
+    ],
     // The TypeDoc pages (pages.yml writes them to api/) are a separate site, not app shell,
     // and the link-preview image is for other sites' crawlers, not for offline use.
     globIgnores: ['404.html', 'api/**', 'og-image.png'],

@@ -5,14 +5,21 @@ import { expect, test, type Page } from '@playwright/test';
 const ROUTES = [
   '#/',
   '#/chars',
+  '#/chars?q=arrow',
   '#/char/U+0645',
+  '#/char/U+0000',
+  '#/compare/U+0041,U+0391,U+0410',
   '#/blocks',
   '#/blocks/Arabic',
+  '#/blocks/Basic_Latin',
   '#/scripts',
   '#/scripts/Arab',
+  '#/scripts/Adlm',
   '#/regex',
+  '#/regex?p=%5Cp%7BL%7D%2B&f=i',
   '#/playground',
   '#/playground/to-hex',
+  '#/playground/sha1',
   '#/recipes',
   '#/about',
   '#/docs',
@@ -60,6 +67,14 @@ for (const route of ROUTES) {
     expect(await smallTargets(page)).toEqual([]);
   });
 }
+
+test('FR-026: on a phone the character grid takes most of the screen', async ({ page }) => {
+  await open(page, '#/scripts/Adlm');
+  const grid = page.getByRole('list', { name: 'Adlam' });
+  await expect(grid.getByRole('listitem').first()).toBeVisible();
+  const height = await grid.evaluate((e) => e.parentElement?.getBoundingClientRect().height ?? 0);
+  expect(height).toBeGreaterThanOrEqual(Math.min(360, page.viewportSize()?.height ?? 0) * 0.9);
+});
 
 test('NFR-043: the menu button opens the nav, navigates and closes', async ({ page }) => {
   await open(page, '#/');
