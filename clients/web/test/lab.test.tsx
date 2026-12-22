@@ -8,7 +8,10 @@ import { allOperations, bake, makeDish, parseRecipe, VERSION } from '@unichef/co
 import { UCD_VERSION } from '@unichef/core/unicode/index.js';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import licences from 'virtual:licenses';
+
 import { App } from '../src/app/App.js';
+import { filterPackages } from '../src/features/lab/AboutPage.js';
 import { RegexContext } from '../src/features/lab/RegexPage.js';
 import { GALLERY } from '../src/features/recipes/gallery.js';
 import { REGEX_GRACE_MS, RegexClient, UcdError, type RegexService } from '../src/lib/ucd.js';
@@ -334,7 +337,24 @@ describe('about page', () => {
     open('#/about');
     expect(await screen.findByText(VERSION)).toBeTruthy();
     expect(screen.getByText(UCD_VERSION)).toBeTruthy();
-    expect(screen.getByText(/^react \d/)).toBeTruthy();
+    expect(screen.getByText('react', { selector: 'summary span' })).toBeTruthy();
+  });
+
+  it('FR-029: filters the packages by name or licence', async () => {
+    open('#/about');
+    const filter = await screen.findByRole('searchbox', { name: 'Filter packages' });
+    const total = licences.length;
+    expect(screen.getByText(`${String(total)} of ${String(total)} packages`)).toBeTruthy();
+    fireEvent.change(filter, { target: { value: 'REACT' } });
+    const shown = filterPackages(licences, 'react');
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown.every((pkg) => pkg.name.includes('react'))).toBe(true);
+    expect(screen.getByText(`${String(shown.length)} of ${String(total)} packages`)).toBeTruthy();
+    expect(
+      filterPackages(licences, 'mit').every((pkg) => /mit/i.test(pkg.license + pkg.name)),
+    ).toBe(true);
+    expect(screen.getByRole('button', { name: 'Copy versions' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Take the tour' })).toBeTruthy();
   });
 
   it('lists runtime dependencies only, with their licence texts', () => {
