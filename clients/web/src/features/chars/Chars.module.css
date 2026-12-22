@@ -14,12 +14,6 @@
   font-weight: 600;
 }
 
-.subtitle {
-  margin: 12px 0 0;
-  font-size: 15px;
-  font-weight: 600;
-}
-
 .page a {
   color: var(--primary);
 }
@@ -147,52 +141,6 @@
 
 .cp {
   font-size: 11px;
-}
-
-.pager {
-  display: flex;
-  gap: 16px;
-}
-
-.charHead {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-
-.bigGlyph {
-  min-width: 96px;
-  padding: 8px 16px;
-  font-size: 64px;
-  line-height: 1.2;
-  text-align: center;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 8px 16px;
-  margin: 0;
-}
-
-.fields dt {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.fields dd {
-  margin: 0;
-  font-family: var(--font-mono);
-  overflow-wrap: anywhere;
-}
-
-.plain {
-  margin: 0;
-  padding-inline-start: 20px;
 }
 
 .table {

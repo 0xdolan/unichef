@@ -6,6 +6,8 @@ const ROUTES = [
   '#/',
   '#/chars',
   '#/char/U+0645',
+  '#/char/U+0000',
+  '#/compare/U+0041,U+0391,U+0410',
   '#/blocks',
   '#/blocks/Arabic',
   '#/scripts',

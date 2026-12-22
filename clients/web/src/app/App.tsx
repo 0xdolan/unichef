@@ -19,6 +19,9 @@ const CharsPage = lazy(() =>
 const CharPage = lazy(() =>
   import('../features/chars/CharPage.js').then((m) => ({ default: m.CharPage })),
 );
+const ComparePage = lazy(() =>
+  import('../features/chars/ComparePage.js').then((m) => ({ default: m.ComparePage })),
+);
 const BlocksPage = lazy(() =>
   import('../features/chars/BlocksPage.js').then((m) => ({ default: m.BlocksPage })),
 );
@@ -57,6 +60,8 @@ function Page({ section, param }: { readonly section: string; readonly param: st
       return <CharsPage />;
     case 'char':
       return <CharPage param={param} />;
+    case 'compare':
+      return <ComparePage param={param} />;
     case 'blocks':
       return <BlocksPage param={param} />;
     case 'scripts':

@@ -8,6 +8,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 import { t, type MessageKey } from '../i18n/index.js';
+import { modified, typing } from '../lib/keys.js';
 import { nextTheme, setAppearance, type Theme } from '../lib/appearance.js';
 import { quickFindHref } from '../lib/quick-find.js';
 import { useAppearance } from './Appearance.js';
@@ -27,7 +28,7 @@ import {
 /** Each link: its href, its label, and the route sections it is current for. */
 export const NAV: readonly (readonly [string, MessageKey, readonly string[]])[] = [
   ['#/', 'nav.workbench', ['']],
-  ['#/chars', 'nav.chars', ['chars', 'char']],
+  ['#/chars', 'nav.chars', ['chars', 'char', 'compare']],
   ['#/blocks', 'nav.blocks', ['blocks']],
   ['#/scripts', 'nav.scripts', ['scripts']],
   ['#/regex', 'nav.regex', ['regex']],
@@ -43,12 +44,6 @@ const THEME_ICON: Readonly<Record<Theme, () => ReactNode>> = {
   dark: MoonIcon,
 };
 
-/** True when a key press belongs to a field, so `/` types a slash there. */
-function typing(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
-}
-
 function QuickFind({ id }: { readonly id: string }): ReactNode {
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
@@ -56,7 +51,7 @@ function QuickFind({ id }: { readonly id: string }): ReactNode {
   // `/` jumps to the finder from anywhere outside a field.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return;
+      if (e.key !== '/' || modified(e) || typing(e.target)) return;
       const el = input.current;
       if (el?.offsetParent == null) return;
       e.preventDefault();

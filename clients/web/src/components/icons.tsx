@@ -114,3 +114,44 @@ export const ChevronIcon = (): ReactNode => (
     <path d="m9 6 6 6-6 6" />
   </Icon>
 );
+
+export const ArrowLeftIcon = (): ReactNode => (
+  <Icon>
+    <path d="M19 12H5M11 6l-6 6 6 6" />
+  </Icon>
+);
+
+export const ArrowRightIcon = (): ReactNode => (
+  <Icon>
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </Icon>
+);
+
+export const BackIcon = (): ReactNode => (
+  <Icon>
+    <path d="M9 14 4 9l5-5" />
+    <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+  </Icon>
+);
+
+export const GridIcon = (): ReactNode => (
+  <Icon>
+    <rect x="4" y="4" width="6" height="6" rx="1" />
+    <rect x="14" y="4" width="6" height="6" rx="1" />
+    <rect x="4" y="14" width="6" height="6" rx="1" />
+    <rect x="14" y="14" width="6" height="6" rx="1" />
+  </Icon>
+);
+
+export const CompareIcon = (): ReactNode => (
+  <Icon>
+    <rect x="3" y="4" width="7" height="16" rx="1.5" />
+    <rect x="14" y="4" width="7" height="16" rx="1.5" />
+  </Icon>
+);
+
+export const PlusIcon = (): ReactNode => (
+  <Icon>
+    <path d="M12 5v14M5 12h14" />
+  </Icon>
+);
