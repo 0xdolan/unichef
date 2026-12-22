@@ -3,12 +3,15 @@
 
 import { resolve } from 'node:path';
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { allOperations, bake, makeDish, parseRecipe, VERSION } from '@unichef/core';
 import { UCD_VERSION } from '@unichef/core/unicode/index.js';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import licences from 'virtual:licenses';
+
 import { App } from '../src/app/App.js';
+import { filterPackages } from '../src/features/lab/AboutPage.js';
 import { RegexContext } from '../src/features/lab/RegexPage.js';
 import { GALLERY } from '../src/features/recipes/gallery.js';
 import { REGEX_GRACE_MS, RegexClient, UcdError, type RegexService } from '../src/lib/ucd.js';
@@ -240,6 +243,73 @@ describe('playground (FR-030)', () => {
   });
 });
 
+describe('tool pages (FR-027)', () => {
+  it('FR-027: the regex results copy their matches and the table filters them', async () => {
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.assign(navigator, { clipboard: { writeText } });
+    open('#/regex?p=%5Cp%7BLu%7D%2B&f=');
+    await screen.findByText(/2 matches/);
+    const matches = screen.getByRole('region', { name: 'Matches' });
+    fireEvent.click(within(matches).getByRole('button', { name: 'Copy' }));
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith('C\nCAFÉ');
+    });
+    const table = screen.getByRole('table', { name: /Every match/ });
+    expect(within(table).getAllByRole('row')).toHaveLength(3);
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Filter matches' }), {
+      target: { value: 'café' },
+    });
+    await waitFor(() => {
+      expect(within(table).getAllByRole('row')).toHaveLength(2);
+    });
+    expect(screen.getByRole('button', { name: 'Share' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copy translated pattern' })).toBeTruthy();
+  });
+
+  it('FR-027: the playground index filters operations', async () => {
+    open('#/playground');
+    const filter = await screen.findByRole('searchbox', { name: 'Filter operations' });
+    fireEvent.change(filter, { target: { value: 'base64' } });
+    const links = screen
+      .getAllByRole('link')
+      .filter((a) => a.getAttribute('href')?.startsWith('#/playground/'));
+    expect(links.length).toBeGreaterThan(0);
+    expect(links.length).toBeLessThan(allOperations().length);
+    expect(links.map((a) => a.getAttribute('href'))).toContain('#/playground/to-base64');
+    fireEvent.change(filter, { target: { value: 'zzzz-no-op' } });
+    expect(screen.getByText('No operation matches.')).toBeTruthy();
+  });
+
+  it('FR-027: a playground output copies and feeds back as the input', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const writeText = vi.fn(() => Promise.resolve());
+    Object.assign(navigator, { clipboard: { writeText } });
+    const workers = fakeWorkers();
+    window.location.hash = '#/playground/to-hex';
+    const { PlaygroundPage } = await import('../src/features/lab/PlaygroundPage.js');
+    render(<PlaygroundPage param="to-hex" createWorker={workers.create} />);
+    await act(() => vi.advanceTimersByTimeAsync(400));
+    const sent = workers.all[0]?.lastBake();
+    act(() => {
+      workers.all[0]?.emit({
+        kind: 'done',
+        id: sent?.id ?? 0,
+        output: makeDish('string', '48 69'),
+        warnings: [],
+        ms: 1,
+      });
+    });
+    const output = screen.getByRole('region', { name: 'Output' });
+    fireEvent.click(within(output).getByRole('button', { name: 'Copy' }));
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith('48 69');
+    });
+    fireEvent.click(within(output).getByRole('button', { name: 'Use as input' }));
+    expect(screen.getByRole('textbox', { name: 'Input text' })).toHaveProperty('value', '48 69');
+    expect(await within(output).findByRole('button', { name: 'Share' })).toBeTruthy();
+  });
+});
+
 describe('recipe gallery', () => {
   it('holds valid recipes, each with a sample input that bakes cleanly', async () => {
     expect(GALLERY.length).toBeGreaterThanOrEqual(10);
@@ -267,7 +337,24 @@ describe('about page', () => {
     open('#/about');
     expect(await screen.findByText(VERSION)).toBeTruthy();
     expect(screen.getByText(UCD_VERSION)).toBeTruthy();
-    expect(screen.getByText(/^react \d/)).toBeTruthy();
+    expect(screen.getByText('react', { selector: 'summary span' })).toBeTruthy();
+  });
+
+  it('FR-029: filters the packages by name or licence', async () => {
+    open('#/about');
+    const filter = await screen.findByRole('searchbox', { name: 'Filter packages' });
+    const total = licences.length;
+    expect(screen.getByText(`${String(total)} of ${String(total)} packages`)).toBeTruthy();
+    fireEvent.change(filter, { target: { value: 'REACT' } });
+    const shown = filterPackages(licences, 'react');
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown.every((pkg) => pkg.name.includes('react'))).toBe(true);
+    expect(screen.getByText(`${String(shown.length)} of ${String(total)} packages`)).toBeTruthy();
+    expect(
+      filterPackages(licences, 'mit').every((pkg) => /mit/i.test(pkg.license + pkg.name)),
+    ).toBe(true);
+    expect(screen.getByRole('button', { name: 'Copy versions' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Take the tour' })).toBeTruthy();
   });
 
   it('lists runtime dependencies only, with their licence texts', () => {

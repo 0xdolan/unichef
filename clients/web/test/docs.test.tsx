@@ -5,13 +5,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { allOperations } from '@unichef/core';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { pages } from 'virtual:docs';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import constants from '../../../project.constants.json';
 import { DocsPage } from '../src/features/docs/DocsPage.js';
 import { opDocsHref } from '../src/features/docs/links.js';
+import { sections, slug } from '../src/features/docs/toc.js';
 import type { Block, DocPage, Inline } from '../src/features/docs/tree.js';
 import { convert, listPages, literal, rewriteHref, routeKey } from '../vite.docs.js';
 
@@ -161,5 +162,38 @@ describe('docs reader (FR-014)', () => {
     expect(screen.getByRole('link', { name: 'Go to the docs contents' }).getAttribute('href')).toBe(
       '#/docs',
     );
+  });
+});
+
+describe('docs table of contents (FR-028)', () => {
+  const h = (level: 1 | 2 | 3, v: string): Block => ({ t: 'h', level, c: [{ t: 'text', v }] });
+
+  it('FR-028: lists h2 and h3 headings with unique ids', () => {
+    expect(slug('How it works')).toBe('how-it-works');
+    expect(slug('Café & crème')).toBe('cafe-creme');
+    expect(slug('→')).toBe('section');
+    const list = sections([h(1, 'Title'), h(2, 'Usage'), h(3, 'Usage'), h(2, 'Notes')]);
+    expect(list).toEqual([
+      { index: 1, id: 'usage', text: 'Usage', level: 2 },
+      { index: 2, id: 'usage-2', text: 'Usage', level: 3 },
+      { index: 3, id: 'notes', text: 'Notes', level: 2 },
+    ]);
+  });
+
+  it('FR-028: links each section, moves to it on click and copies code blocks', async () => {
+    render(<DocsPage param="reference/ops/to-base64" />);
+    await act(async () => {
+      await (pages['reference/ops/to-base64']?.() ?? Promise.resolve());
+    });
+    const toc = screen.getByRole('navigation', { name: 'On this page' });
+    const link = within(toc).getByRole('link', { name: 'How it works' });
+    expect(link.getAttribute('href')).toBe('#/docs/reference/ops/to-base64?s=how-it-works');
+    const target = screen.getByRole('heading', { name: 'How it works' });
+    expect(target.id).toBe('doc-how-it-works');
+    fireEvent.click(link);
+    expect(window.location.hash).toBe('#/docs/reference/ops/to-base64?s=how-it-works');
+    expect(document.activeElement).toBe(target);
+    const blocks = document.querySelectorAll('pre').length;
+    expect(screen.getAllByRole('button', { name: 'Copy code' })).toHaveLength(blocks);
   });
 });
