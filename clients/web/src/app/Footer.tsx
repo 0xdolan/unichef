@@ -33,7 +33,8 @@ const LINKS: readonly (readonly [keyof typeof FOOTER_LINKS, MessageKey])[] = [
 ];
 
 /** Links that leave the app; the in-app docs link stays a plain hash link. */
-const external = (href: string): string | undefined => (href.startsWith('#') ? undefined : 'noreferrer');
+const external = (href: string): string | undefined =>
+  href.startsWith('#') ? undefined : 'noreferrer';
 
 export function Footer(): ReactNode {
   return (

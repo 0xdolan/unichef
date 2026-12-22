@@ -68,3 +68,49 @@ export const CloseIcon = (): ReactNode => (
     <path d="M6 6l12 12M18 6 6 18" />
   </Icon>
 );
+
+export const CopyIcon = (): ReactNode => (
+  <Icon>
+    <rect x="9" y="9" width="11" height="11" rx="2" />
+    <path d="M5 15V6a2 2 0 0 1 2-2h8" />
+  </Icon>
+);
+
+export const CheckIcon = (): ReactNode => (
+  <Icon>
+    <path d="m5 12 5 5 9-10" />
+  </Icon>
+);
+
+export const ShareIcon = (): ReactNode => (
+  <Icon>
+    <circle cx="18" cy="5" r="2.5" />
+    <circle cx="6" cy="12" r="2.5" />
+    <circle cx="18" cy="19" r="2.5" />
+    <path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" />
+  </Icon>
+);
+
+export const ArrowUpIcon = (): ReactNode => (
+  <Icon>
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  </Icon>
+);
+
+export const ArrowDownIcon = (): ReactNode => (
+  <Icon>
+    <path d="M12 5v14M6 13l6 6 6-6" />
+  </Icon>
+);
+
+export const SortIcon = (): ReactNode => (
+  <Icon>
+    <path d="M8 9l4-4 4 4M8 15l4 4 4-4" />
+  </Icon>
+);
+
+export const ChevronIcon = (): ReactNode => (
+  <Icon>
+    <path d="m9 6 6 6-6 6" />
+  </Icon>
+);

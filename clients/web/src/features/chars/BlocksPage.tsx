@@ -1,58 +1,79 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /** Unicode blocks (`#/blocks`) and one block's characters (`#/blocks/Basic_Latin`). */
 
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 
+import { Breadcrumbs } from '../../components/Breadcrumbs.js';
+import { DataTable, type Column } from '../../components/DataTable.js';
 import { t } from '../../i18n/index.js';
 import type { BlockInfo } from '../../worker/ucd-protocol.js';
 import { CharGrid } from './CharGrid.js';
 import styles from './Chars.module.css';
 import { blockSlug, hexRange, looseName, useLookup } from './lookup.js';
 
+const PLANES: Readonly<Record<number, string>> = {
+  0: 'BMP',
+  1: 'SMP',
+  2: 'SIP',
+  3: 'TIP',
+  14: 'SSP',
+  15: 'SPUA-A',
+  16: 'SPUA-B',
+};
+
+/** `Plane 1 (SMP)`: the plane a block starts in. */
+export const planeLabel = (start: number): string => {
+  const n = start >> 16;
+  const name = PLANES[n];
+  return t('blocks.planeOf', { n, name: name === undefined ? '' : ` (${name})` });
+};
+
+const COLUMNS: readonly Column<BlockInfo>[] = [
+  {
+    id: 'range',
+    header: t('blocks.range'),
+    value: (b) => hexRange(b.start, b.end),
+    sortValue: (b) => b.start,
+    mono: true,
+  },
+  {
+    id: 'name',
+    header: t('blocks.name'),
+    value: (b) => b.name,
+    cell: (b) => <a href={`#/blocks/${blockSlug(b.name)}`}>{b.name}</a>,
+  },
+  {
+    id: 'plane',
+    header: t('blocks.plane'),
+    value: (b) => planeLabel(b.start),
+    sortValue: (b) => b.start >> 16,
+    filter: 'select',
+    searchable: false,
+    nowrap: true,
+  },
+  {
+    id: 'assigned',
+    header: t('blocks.assigned'),
+    value: (b) => b.assigned,
+    cell: (b) => `${b.assigned.toLocaleString()} / ${(b.end - b.start + 1).toLocaleString()}`,
+    align: 'end',
+    searchable: false,
+    nowrap: true,
+  },
+];
+
 function BlockList({ blocks }: { readonly blocks: readonly BlockInfo[] }): ReactNode {
-  const id = useId();
-  const [filter, setFilter] = useState('');
-  const shown = blocks.filter((b) => looseName(b.name).includes(looseName(filter)));
   return (
-    <>
-      <label className={styles.searchLabel} htmlFor={`${id}-filter`}>
-        {t('blocks.filter')}
-      </label>
-      <input
-        id={`${id}-filter`}
-        className={styles.search}
-        type="search"
-        value={filter}
-        onChange={(e) => {
-          setFilter(e.target.value);
-        }}
-      />
-      <p className={styles.muted} role="status" data-status>
-        {t('blocks.count', { shown: shown.length, total: blocks.length })}
-      </p>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th scope="col">{t('blocks.range')}</th>
-            <th scope="col">{t('blocks.name')}</th>
-            <th scope="col">{t('blocks.assigned')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {shown.map((b) => (
-            <tr key={b.start}>
-              <td className={styles.cpText}>{hexRange(b.start, b.end)}</td>
-              <td>
-                <a href={`#/blocks/${blockSlug(b.name)}`}>{b.name}</a>
-              </td>
-              <td className={styles.number}>
-                {b.assigned.toLocaleString()} / {(b.end - b.start + 1).toLocaleString()}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </>
+    <DataTable
+      rows={blocks}
+      columns={COLUMNS}
+      rowKey={(b) => b.start}
+      label={t('blocks.title')}
+      searchLabel={t('blocks.filter')}
+      countLabel={(shown, total) =>
+        t('blocks.count', { shown: shown.toLocaleString(), total: total.toLocaleString() })
+      }
+    />
   );
 }
 
@@ -83,9 +104,9 @@ export function BlocksPage({ param }: { readonly param: string }): ReactNode {
   return (
     <main id="main" className={styles.page}>
       {param !== '' && (
-        <nav className={styles.pager} aria-label={t('nav.breadcrumb')}>
-          <a href="#/blocks">← {t('blocks.title')}</a>
-        </nav>
+        <Breadcrumbs
+          items={[{ label: t('blocks.title'), href: '#/blocks' }, { label: block?.name ?? param }]}
+        />
       )}
       <h1 className={styles.title}>{block?.name ?? t('blocks.title')}</h1>
       {lookup?.state === 'error' && <p className={styles.error}>{lookup.error.message}</p>}

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /** One character (`#/char/U+0645`): every §4.6 field, aliases and escapes (FR-005). */
 
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
+import { CopyButton } from '../../components/copy.js';
 import { t, type MessageKey } from '../../i18n/index.js';
 import { charHref, cpLabel } from '../../lib/ucd.js';
 import styles from './Chars.module.css';
@@ -48,20 +49,15 @@ function Value({ field, value }: { readonly field: string; readonly value: strin
 }
 
 function Copy({ format, text }: { readonly format: string; readonly text: string }): ReactNode {
-  const [copied, setCopied] = useState(false);
   return (
-    <button
-      type="button"
-      className={styles.button}
+    <CopyButton
+      size="sm"
+      variant="ghost"
+      text={text}
       aria-label={t('char.copy', { format })}
-      onClick={() => {
-        void navigator.clipboard.writeText(text).then(() => {
-          setCopied(true);
-        });
-      }}
-    >
-      {copied ? t('output.copied') : t('char.copyShort')}
-    </button>
+      label={t('char.copyShort')}
+      copiedLabel={t('output.copied')}
+    />
   );
 }
 

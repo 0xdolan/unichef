@@ -48,7 +48,9 @@ describe('Footer', () => {
       `v${VERSION}`,
     ]);
     for (const a of links) {
-      expect(a.getAttribute('rel')).toBe(a.getAttribute('href')?.startsWith('#') ? null : 'noreferrer');
+      expect(a.getAttribute('rel')).toBe(
+        a.getAttribute('href')?.startsWith('#') ? null : 'noreferrer',
+      );
     }
   });
 });

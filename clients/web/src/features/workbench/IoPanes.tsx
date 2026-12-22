@@ -2,8 +2,9 @@
 /** Input and output panes, and the bake status line (an ARIA live region). */
 
 import { dishSize, type PathItem } from '@unichef/core';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 
+import { CopyButton } from '../../components/copy.js';
 import { t, type MessageKey } from '../../i18n/index.js';
 import { INPUT_FORMATS, dishText, sizeLabel, type InputFormat } from '../../lib/format.js';
 import { useApp } from '../../state/store.js';
@@ -87,7 +88,6 @@ function BakeStatus(): ReactNode {
 export function OutputPane(): ReactNode {
   const output = useApp((s) => s.output);
   const warnings = useApp((s) => s.warnings);
-  const [copied, setCopied] = useState(false);
   // A table shows as rows; its text (TSV) is built only when it is copied.
   const text = useMemo(
     () => (output === null || output.type === 'table' ? '' : dishText(output)),
@@ -106,23 +106,13 @@ export function OutputPane(): ReactNode {
             {size === '' ? '' : ` · ${size}`}
           </span>
         )}
-        <button
-          type="button"
-          className={styles.button}
+        <CopyButton
+          size="sm"
           disabled={output === null}
-          onClick={() => {
-            void navigator.clipboard
-              .writeText(output?.type === 'table' ? dishText(output) : text)
-              .then(() => {
-                setCopied(true);
-                setTimeout(() => {
-                  setCopied(false);
-                }, 1500);
-              });
-          }}
-        >
-          {copied ? t('output.copied') : t('output.copy')}
-        </button>
+          text={() => (output?.type === 'table' ? dishText(output) : text)}
+          label={t('output.copy')}
+          copiedLabel={t('output.copied')}
+        />
       </div>
       {output?.type === 'table' ? (
         <OutputTable table={output.value} labelledBy="output-title" />

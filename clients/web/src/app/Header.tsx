@@ -22,7 +22,7 @@ import {
   SearchIcon,
   SlidersIcon,
   SunIcon,
-} from './icons.js';
+} from '../components/icons.js';
 
 /** Each link: its href, its label, and the route sections it is current for. */
 export const NAV: readonly (readonly [string, MessageKey, readonly string[]])[] = [

@@ -31,7 +31,9 @@ function open(hash: string) {
   );
 }
 
-const cells = async () => within(await screen.findByRole('list')).findAllByRole('listitem');
+// The grid is the named list; a breadcrumb trail's list has no name of its own.
+const cells = async () =>
+  within(await screen.findByRole('list', { name: /./ })).findAllByRole('listitem');
 
 describe('character pages', () => {
   it('parses code point routes', () => {
@@ -65,7 +67,9 @@ describe('character pages', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     try {
       open('#/chars');
-      fireEvent.change(within(screen.getByRole('main')).getByRole('searchbox'), { target: { value: 'gc=' } });
+      fireEvent.change(within(screen.getByRole('main')).getByRole('searchbox'), {
+        target: { value: 'gc=' },
+      });
       expect(window.location.hash).toBe('#/chars');
       act(() => {
         vi.advanceTimersByTime(SEARCH_MS);
@@ -112,7 +116,9 @@ describe('character pages', () => {
   it('lists and filters blocks, and opens one by its loose name', async () => {
     open('#/blocks');
     expect(await screen.findByRole('link', { name: 'Basic Latin' })).toBeTruthy();
-    fireEvent.change(within(screen.getByRole('main')).getByRole('searchbox'), { target: { value: 'greek-and' } });
+    fireEvent.change(within(screen.getByRole('main')).getByRole('searchbox'), {
+      target: { value: 'greek-and' },
+    });
     expect(screen.getAllByRole('row')).toHaveLength(2);
     cleanup();
     open('#/blocks/basic_latin');

@@ -3,6 +3,7 @@
 
 import { useId, useState, type ReactNode } from 'react';
 
+import { Breadcrumbs } from '../../components/Breadcrumbs.js';
 import { t } from '../../i18n/index.js';
 import type { ScriptInfo } from '../../worker/ucd-protocol.js';
 import { CharGrid } from './CharGrid.js';
@@ -102,9 +103,9 @@ export function ScriptsPage({ param }: { readonly param: string }): ReactNode {
         </>
       ) : (
         <>
-          <nav className={styles.pager} aria-label={t('nav.breadcrumb')}>
-            <a href="#/scripts">← {t('scripts.title')}</a>
-          </nav>
+          <Breadcrumbs
+            items={[{ label: t('scripts.title'), href: '#/scripts' }, { label: param }]}
+          />
           <Script key={param} code={param} />
         </>
       )}

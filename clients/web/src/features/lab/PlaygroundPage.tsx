@@ -14,6 +14,7 @@ import {
 } from '@unichef/core';
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 
+import { Breadcrumbs } from '../../components/Breadcrumbs.js';
 import { t } from '../../i18n/index.js';
 import { BAKE_MS, createBakeWorker } from '../../lib/baker.js';
 import { dishText } from '../../lib/format.js';
@@ -248,9 +249,9 @@ export function PlaygroundPage({
   return (
     <main id="main" className={styles.page}>
       {op !== null && (
-        <nav aria-label={t('nav.breadcrumb')}>
-          <a href="#/playground">{t('playground.title')}</a>
-        </nav>
+        <Breadcrumbs
+          items={[{ label: t('playground.title'), href: '#/playground' }, { label: op.name }]}
+        />
       )}
       <h1 className={styles.title}>{op?.name ?? t('playground.title')}</h1>
       {param !== '' && op === null && (
