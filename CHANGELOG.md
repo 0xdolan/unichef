@@ -4,6 +4,10 @@ All notable changes to UniChef are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- **PPA uploads** (NFR-023): `scripts/deb/ppa-upload.sh` waits between series, and `scripts/deb/dput-retry.sh` retries an upload that Launchpad refuses, with a growing wait. The resolute uploads of 1.1.0-rc.1 and -rc.2 failed with `550 internal server error` straight after the noble upload.
+
 ## [1.1.0-rc.2] - 2026-12-22
 
 ### Added
