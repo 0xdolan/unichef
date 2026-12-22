@@ -14,6 +14,8 @@ const ROUTES = [
   '#/blocks/Basic_Latin',
   '#/scripts',
   '#/scripts/Arab',
+  '#/scripts/Adlm',
+  '#/blocks/Latin-1_Supplement',
   '#/regex?p=%5Cp%7BLu%7D&f=',
   '#/playground',
   '#/playground/to-hex',

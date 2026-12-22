@@ -1,23 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: var(--gap) max(var(--gap), 16px);
-  overflow: auto;
-}
-
-.title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.page a {
-  color: var(--primary);
-}
-
 .muted {
   margin: 0;
   color: var(--muted);
@@ -28,52 +10,15 @@
   color: var(--error);
 }
 
-.searchLabel {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.search {
-  max-width: 640px;
-  padding: 6px 8px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  font-family: var(--font-mono);
-  /* `<=` must read as typed, not as a ligature. */
-  font-variant-ligatures: none;
-}
-
 .status {
   min-height: 1.5em;
-}
-
-.example {
-  display: inline-block;
-  margin: 2px 6px 2px 0;
-  padding: 4px 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  text-decoration: none;
-}
-
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-}
-
-.toolbar > [role='status'] {
-  margin-inline-start: 12px;
 }
 
 /* The grid scrolls on its own, so the page keeps its search box in view. */
 .scroller {
   flex: 1;
   min-height: 240px;
+  position: relative;
   overflow: auto;
   contain: strict;
   border: 1px solid var(--border);
@@ -94,8 +39,8 @@
 }
 
 .cell {
-  width: 76px;
-  height: 84px;
+  height: 100%;
+  min-width: 0;
   flex: none;
 }
 
@@ -113,6 +58,11 @@
   transition: background var(--transition);
 }
 
+/* Above the page's link colour. */
+.grid .cell a {
+  color: var(--text);
+}
+
 .cell a:hover,
 .cell a:focus-visible {
   background: var(--surface-2);
@@ -125,12 +75,33 @@
 }
 
 .glyph {
-  font-size: 26px;
+  font-size: var(--glyph-size, 26px);
   line-height: 1.2;
   max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.standIn {
+  display: -webkit-box;
+  max-width: 100%;
+  min-height: 2.4em;
+  padding-inline: 2px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.size-l .standIn {
+  font-size: 11px;
 }
 
 .cp,
@@ -143,31 +114,180 @@
   font-size: 11px;
 }
 
-.table {
-  align-self: flex-start;
-  border-collapse: collapse;
-  max-width: 100%;
-}
-
-.table th,
-.table td {
-  padding: 4px 10px;
-  border-bottom: 1px solid var(--border);
-  text-align: start;
-}
-
-.table code {
+.searchInput {
   font-family: var(--font-mono);
+  /* `<=` must read as typed, not as a ligature. */
+  font-variant-ligatures: none;
 }
 
-.number {
-  font-variant-numeric: tabular-nums;
-  text-align: end;
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--muted);
 }
 
-.button {
+.examples a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px var(--space-2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-ligatures: none;
+  text-decoration: none;
+}
+
+.examples a:hover,
+.examples a:focus-visible {
   background: var(--surface-2);
-  padding: 2px 10px;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  color: var(--muted);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 24px;
+  font-size: var(--text-sm);
+}
+
+.check input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+/* A page whose grid fills what is left of the window. */
+.gridPage {
+  height: 100%;
+}
+
+.gridPage .gridBox {
+  flex: 1 1 auto;
+  min-height: 360px;
+}
+
+.gridBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+}
+
+.gridBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.gridInfo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.sizes {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.sizeButton {
+  min-width: 32px;
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.sizeButton + .sizeButton {
+  border-inline-start: 1px solid var(--border);
+}
+
+.sizeButton:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.sizeButton[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.size-s {
+  --glyph-size: 20px;
+}
+
+.size-m {
+  --glyph-size: 26px;
+}
+
+.size-l {
+  --glyph-size: 44px;
+}
+
+.size-s .cp {
+  font-size: 10px;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-5);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Phones: the whole page scrolls, so the grid takes most of the window instead. */
+@media (width < 900px) {
+  .gridPage {
+    height: auto;
+  }
+
+  .gridPage .gridBox,
+  .gridBox {
+    flex: none;
+    min-height: 0;
+  }
+
+  .scroller {
+    flex: none;
+    height: max(360px, 70svh);
+  }
 }

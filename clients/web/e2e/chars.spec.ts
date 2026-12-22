@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-/** Character lookup and queries (FR-005, FR-006). */
+/** Character lookup, queries and lists (FR-005, FR-006, FR-024 to FR-026). */
 import { expect, test } from '@playwright/test';
 
 test('FR-005: look up U+0645 by code point and by a loose name', async ({ page }) => {
@@ -45,4 +45,23 @@ test('FR-025: compare adds a character and marks the rows that differ', async ({
   await expect(script).toHaveAttribute('data-differs', 'true');
   await page.getByRole('button', { name: 'Remove U+0041' }).click();
   await expect(page).toHaveURL(/#\/compare\/U\+0391$/);
+});
+
+test('FR-026: a block steps to the next one and the grid keeps its cell size', async ({ page }) => {
+  await page.goto('./#/blocks/Basic_Latin');
+  await page
+    .getByRole('group', { name: 'Cell size' })
+    .getByRole('button', { name: 'Large' })
+    .click();
+  await page
+    .getByRole('navigation', { name: 'Block navigation' })
+    .getByRole('link', { name: 'Next block' })
+    .click();
+  await expect(page).toHaveURL(/#\/blocks\/Latin-1_Supplement$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Latin-1 Supplement');
+  await expect(
+    page.getByRole('group', { name: 'Cell size' }).getByRole('button', { name: 'Large' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  const box = await page.getByRole('list', { name: 'Latin-1 Supplement' }).boundingBox();
+  expect(box?.height ?? 0).toBeGreaterThan(300);
 });
