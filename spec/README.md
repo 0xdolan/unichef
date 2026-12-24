@@ -206,6 +206,79 @@ Decoding follows the HTML tokenizer's character-reference rules for text content
 
 The bytes are read as one big-endian number. Each leading zero byte becomes one leading `1` (the alphabet's first digit), and back. Without `strict`, `from-base58` discards every character outside the alphabet, including `0`, `O`, `I` and `l`.
 
+### `to-base45` (bytes → string) and `from-base45` (string → bytes)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `strict` | boolean | `false` | `from-base45` only. Any character outside the alphabet is `E_DECODE`. |
+
+RFC 9285. The alphabet is `0–9A–Z`, space, `$%*+-./:`. Each pair of bytes is a big-endian number written as three digits, least significant first; a final single byte is written as two digits. Empty input gives empty output.
+
+Without `strict`, `from-base45` discards every character outside the alphabet (a space is a digit and is kept). Errors (`E_DECODE`): a group of three above 65535, a final pair above 255, and a single character left over.
+
+### `to-base62` (bytes → string) and `from-base62` (string → bytes)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `alphabet` | `upper-first` \| `lower-first` | `upper-first` | `0–9A–Za–z`, or `0–9a–zA–Z`. |
+| `strict` | boolean | `false` | `from-base62` only. Any character outside the alphabet is `E_DECODE`. |
+
+The bytes are read as one big-endian number and written in base 62. Leading zero bytes are not kept. Bytes that are all zero give `0`; empty input gives empty output.
+
+`from-base62` writes the number in the fewest bytes, so leading `0` digits add nothing; a number of zero is one `00` byte. Without `strict`, it discards every character outside the alphabet. Input with no digits gives empty output.
+
+### `to-base92` (bytes → string) and `from-base92` (string → bytes)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `strict` | boolean | `false` | `from-base92` only. Any character outside the alphabet is `E_DECODE`. |
+
+The 91 digits are `!` (0), `#`–`_` (1–61) and `a`–`}` (62–90). The input is a big-endian bit stream. Every 13 bits are written as two digits, `value div 91` then `value mod 91`. Left-over bits are padded with zero bits on the right: 1–6 bits to 6 bits, written as one digit; 7–12 bits to 13 bits, written as two. Empty input gives empty output (not the reference implementation's `~`).
+
+`from-base92` reads two digits as 13 bits and a final single digit as 6 bits, emits each full 8 bits and drops the rest. Without `strict`, it discards every character outside the alphabet. Errors (`E_DECODE`): a pair above 8191, and a final digit above 63.
+
+### `to-base` (string → string) and `from-base` (string → string)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `radix` | integer 2–36 | `36` | The base. Digits are `0`–`9` then `a`–`z`; `from-base` accepts either case. |
+
+Whitespace anywhere in the input is removed first. `to-base` reads an optional sign, decimal digits and an optional `.` fraction (at most 4000 digits). The whole part is converted exactly. The fraction gets 20 digits in the target radix, rounded half up (a carry can reach the whole part), and trailing zeros are removed. `-0` is written `0`. Input that is not a decimal number is `E_DECODE`.
+
+`from-base` reads an optional sign and digits with at most one `.`. The value is exact (N / radix^k), rounded half up to 20 decimal places, trailing zeros removed, and written as a plain decimal (never in exponent form). Errors (`E_DECODE`): no digits, a digit not valid in the radix, more than 13 000 bits.
+
+### `to-charcode` (codepoints → string) and `from-charcode` (string → codepoints)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `delimiter` | `space` \| `comma` \| `semicolon` \| `colon` \| `newline` \| `crlf` | `space` | Separator between codes. |
+| `base` | integer 2–36 | `16` | Radix of each code. |
+
+`to-charcode` writes each code point in `base`, lower case. In base 16 each code is padded to 2, 4 or 6 digits (below U+0100, below U+10000, otherwise); other bases are not padded.
+
+`from-charcode` splits on the delimiter, strips ASCII whitespace from both ends of each piece and skips empty pieces. Each piece is one code point; surrogate values are kept. Errors (`E_DECODE`): a piece that is not a number in `base`, and a value above U+10FFFF. Unlike the reference implementation it returns code points, not Latin-1 bytes, and does not split runs of concatenated codes.
+
+### `to-modhex` (bytes → string) and `from-modhex` (string → bytes)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `delimiter` | `space` \| `percent` \| `comma` \| `semicolon` \| `colon` \| `newline` \| `crlf` \| `none` | `space` | Separator between bytes. `from-modhex` also takes `auto` (its default). |
+| `bytes_per_line` | integer ≥ 0 | `0` | `to-modhex` only. After every N bytes except the last, a line feed follows the delimiter. `0` means one line. |
+
+The alphabet is `cbdefghijklnrtuv` for the nibbles 0–15; each byte is two digits, high nibble first.
+
+`from-modhex` lower-cases ASCII letters and removes ASCII whitespace. With `auto` it removes every character outside the alphabet; with a named delimiter it removes only that delimiter. Errors (`E_DECODE`): a character outside the alphabet, an odd number of digits.
+
+### `swap-endianness` (bytes → bytes)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `format` | `hex` \| `raw` | `hex` | `hex` reads the input as hex text and writes space-separated lower-case hex; `raw` swaps the bytes themselves. |
+| `word_length` | integer ≥ 1 | `4` | Bytes per word. |
+| `pad` | boolean | `true` | Fill a short final word with zero bytes before reversing it. |
+
+In `hex` mode the input is read as Latin-1 text; `0x` and `\x` prefixes and any non-hex separators are removed, and an odd number of digits or a non-hex character is `E_DECODE`. The bytes are cut into words of `word_length` and each word is reversed.
+
 ### `to-base85` (bytes → string) and `from-base85` (string → bytes)
 
 | Arg | Type | Default | Meaning |
@@ -632,6 +705,382 @@ Parses `application/x-www-form-urlencoded` text, following the WHATWG rules:
 |---|---|
 | `output` | `object` (default): an object of names to values, in first-seen order. A repeated name collects its values into an array, in order. `pairs`: an array of `[name, value]` arrays that keeps order and repeats. |
 | `plus_as_space` | Default true. |
+
+## Operation arguments (text category)
+
+Lines are separated by LF. A final LF ends the last line rather than starting an empty one, and line operations keep it; empty input has no lines. "JavaScript whitespace" below means U+0009–U+000D, U+0020, U+00A0, U+1680, U+2000–U+200A, U+2028, U+2029, U+202F, U+205F, U+3000 and U+FEFF.
+
+### `swap-case`, `alternating-caps`, `get-all-casings` (string → string)
+
+All three use the full, locale-independent case mappings one code point at a time, so casing contexts (final sigma) do not apply and a mapping may change the length (`ß` → `SS`).
+
+- `swap-case`: a code point whose upper-case mapping differs from itself is upper-cased; any other is lower-cased.
+- `alternating-caps`: letters are General_Category L*. The first letter is lower-cased, the next upper-cased, alternating; other code points are copied and do not change the alternation.
+- `get-all-casings`: the input is lower-cased into n code points. For k from 0 to 2ⁿ − 1, line k upper-cases code point j when bit j of k is set. Lines are joined with LF, with no final LF. Empty input gives empty output. More than 16 code points is `E_LIMIT`.
+
+### `remove-null-bytes` (bytes → bytes)
+
+Every 0x00 byte is removed.
+
+### `remove-ansi-escape-codes` (string → string)
+
+Every match of ESC `[` `[0-?]*` `[ -/]*` `[@-~]` is removed (ECMA-48 control sequences). Other escape sequences are kept.
+
+### `strip-html-tags` (string → string)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `remove_indentation` | boolean | `true` | Replace LF followed by spaces, tabs or form feeds with LF. |
+| `remove_line_breaks` | boolean | `true` | Remove the longest run of JavaScript whitespace ending in LF at the start of the text, then replace every run of two or more (LF, JavaScript whitespace) groups with one LF. |
+
+Every match of `<[^>]+>` is removed, repeatedly, until the length stops changing. Entities are not decoded.
+
+### `add-line-numbers`, `remove-line-numbers`, `pad-lines` (string → string)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `offset` | integer | `0` | `add-line-numbers`: the first line is numbered `offset` + 1. |
+| `position` | `start` \| `end` | `start` | `pad-lines`: where the padding goes. |
+| `length` | integer 0–1 000 000 | `5` | `pad-lines`: padding length in code points. |
+| `character` | string | space | `pad-lines`: repeated and cut to `length` code points. Empty is `E_ARG_INVALID`. |
+
+- `add-line-numbers` writes each number in decimal, right-aligned with spaces to the digit count of the number of lines, then one space and the line.
+- `remove-line-numbers` removes, at the start of the text and after each LF, up to five spaces or tabs, one or more ASCII digits and one character that is JavaScript whitespace or one of `:|-,.)]`. The removed character may be an LF.
+- These follow the reference implementation except that a final LF is kept rather than treated as an extra empty line, and empty input stays empty.
+
+## Letter codes (encoding, crypto and text categories)
+
+Morse, NATO, Braille, A1Z26, Bacon, leet speak and ROT8000 follow the reference implementation, with two deviations that apply to all of them: input is read one code point at a time (the reference reads UTF-16 code units, so a non-BMP character counted twice), and only ASCII `a`–`z` are upper-cased (the reference used the host's full mapping, so `ı` read as `I` and `ß` as `S`).
+
+Delimiter names: `space` is U+0020, `newline` LF, `crlf` CR LF, `slash` `/`, `backslash` `\`, `comma` `,`, `semicolon` `;` and `colon` `:`.
+
+### `to-morse-code`, `from-morse-code` (string → string)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `format` | `-/.` \| `_/.` \| `Dash/Dot` \| `DASH/DOT` \| `dash/dot` | `-/.` | `to-morse-code`: the dash and dot symbols, split on `/`. |
+| `letter_delimiter` | `space` \| `newline` \| `crlf` \| `slash` \| `backslash` \| `comma` \| `semicolon` \| `colon` | `space` | Between the codes of one word. |
+| `word_delimiter` | `newline` \| `crlf` \| `slash` \| `backslash` \| `comma` \| `semicolon` \| `colon` | `newline` | Between words. |
+
+The table is International Morse code for A–Z, 0–9 and `.,:;!?'"/-+()@=&_$`, plus seven dots for a space.
+
+- `to-morse-code` splits the input into lines on LF or CR LF, each line into words on runs of U+0020, and each word into code points. A code point with no code (after ASCII upper-casing) is written as the empty string but still gets its letter delimiters. Words are joined with `word_delimiter` and lines with LF.
+- `from-morse-code` first replaces every `-`, U+2010, U+2212, `_`, U+2013, U+2014 and ASCII case-insensitive `dash` with a dash, then every `.`, U+00B7 and case-insensitive `dot` with a dot. It splits on `word_delimiter`, splits each word on `letter_delimiter`, and looks each code up; a code not in the table, including the empty code, is dropped. Words are joined with one space.
+
+### `to-nato-alphabet` (string → string)
+
+Each ASCII letter (either case), digit, `,`, `/` and `.` is replaced by its spelling word and one space: Alfa, Bravo, Charlie, Delta, Echo, Foxtrot, Golf, Hotel, India, Juliett, Kilo, Lima, Mike, November, Oscar, Papa, Quebec, Romeo, Sierra, Tango, Uniform, Victor, Whiskey, X-ray, Yankee, Zulu, Zero, One, Two, Three, Four, Five, Six, Seven, Eight, Nine, Comma, Fraction bar and Full stop. Other code points are copied, so the output has a trailing space when the input ends in a replaced character.
+
+### `to-braille`, `from-braille` (string → string)
+
+The 64 six-dot patterns U+2800–U+283F correspond, in order, to the North American Braille ASCII string `` ␠A1B'K2L@CIF/MSP"E3H9O6R^DJG>NTQ,*5<-U8V.%[$+X!&;:4\0Z7(_?W]#Y)= `` (␠ is U+0020).
+
+- `to-braille` ASCII-upper-cases each code point and replaces it with its pattern if it is in that string; others are copied.
+- `from-braille` replaces each pattern with its character, so letters come out upper case. Eight-dot patterns (U+2840 and up) and other code points are copied.
+
+### `a1z26-encode`, `a1z26-decode` (string → string)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `delimiter` | `space` \| `comma` \| `semicolon` \| `colon` \| `newline` \| `crlf` | `space` | Between numbers. |
+
+- `a1z26-encode` writes each ASCII letter as its alphabet position 1–26 in decimal, joined by `delimiter`. Other code points are dropped.
+- `a1z26-decode` returns empty output for empty input. Otherwise it splits on `delimiter`; each piece, with ASCII whitespace (U+0009–U+000D, U+0020) trimmed, must be one or more ASCII digits with a value from 1 to 26, else `E_DECODE`. Each value is written as the lower-case letter. The reference accepted anything JavaScript's `Number()` read as 1–26 (such as `1e1` or `0x1a`) and turned other non-numbers into U+0000 rather than failing.
+
+### `bacon-encode`, `bacon-decode` (string → string)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `alphabet` | `standard` \| `complete` | `standard` | `standard` has 24 codes: I and J share code 8, U and V share code 19. `complete` gives A–Z codes 0–25. |
+| `translation` | encode: `01` \| `ab`; decode: also `case` \| `first-letter` | `01` | The two symbols. |
+| `keep_other` | boolean | `false` | `bacon-encode`: write codes in place among the other code points instead of dropping them. |
+| `invert` | boolean | `false` | Swap the two symbols. |
+
+- `bacon-encode` writes each ASCII letter as its code in five binary digits, most significant first, using `0`/`1` or `A`/`B`. Without `keep_other`, other code points are dropped and codes are joined with one space; with it, codes and other code points are concatenated in order. Unlike the reference, `invert` and `ab` change only the codes, never digits or letters that were already in the input, and input `0` and `1` are never read as part of a code.
+- `bacon-decode` turns the input into symbols: `01` keeps `0` and `1`; `ab` keeps `A`, `a` (0) and `B`, `b` (1); `case` keeps ASCII letters, upper case 1 and lower case 0; `first-letter` splits on runs of JavaScript whitespace and reads each word whose first code point is an ASCII letter, A–M as 0 and N–Z as 1 in either case (the reference also read words starting with anything else, by code unit order). `invert` swaps the symbols. Each group of five is a number; it is written as that letter of the alphabet, or `?` when it is past the end. Fewer than five symbols left over are ignored.
+
+### `leet-speak` (string → string)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `direction` | `to` \| `from` | `to` | Which way to convert. |
+
+`to` replaces ASCII `a`, `e`, `i`, `o`, `s`, `t` and their upper-case forms with `4`, `3`, `1`, `0`, `5`, `7`. `from` replaces `4`, `3`, `1`, `0`, `5`, `7` with lower-case `a`, `e`, `i`, `o`, `s`, `t`. Other code points are copied.
+
+### `rot8000` (string → string)
+
+The rotated set is the 63 404 BMP code points U+0021–U+007E, U+00A1–U+167F, U+1681–U+1FFF, U+200B–U+2027, U+202A–U+202E, U+2030–U+205E, U+2060–U+2FFF, U+3001–U+D7FF and U+E000–U+FFFF, in order. The code point at index i becomes the one at index (i + 31 702) mod 63 404, so the operation is its own inverse. Other code points (spaces, C0 and C1 controls, surrogates, non-BMP) are copied.
+
+## Text formats (text and encoding categories)
+
+Identifier cases, hexdumps, Snort hex content, string escapes, smart characters and wrapping follow the reference implementation (and jsesc 3.1.0 for `escape-string`). Text is read one code point at a time; the reference read UTF-16 code units, so a non-BMP character counted twice.
+
+### `to-snake-case`, `to-kebab-case`, `to-camel-case` (string → string)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `context_aware` | boolean | `false` | Convert only identifiers outside double-quoted strings. |
+
+The input is split into words with the pinned UCD, not lodash:
+
+1. U+0027 and U+2019 are removed.
+2. Each code point is classed by General_Category: upper (Lu, Lt), lower (any other L), number (N), mark (M) or separator (anything else).
+3. A word is a run of letters and numbers. A separator ends the current word. A mark joins the current word; a mark with no word before it is dropped.
+4. A word also ends between a number and a letter (either way), between a lower and an upper letter, and before the last of two or more upper letters when a lower letter follows (`HTTPResponse` is `HTTP` and `Response`).
+
+Snake case joins the words with `_` and kebab case with `-`, each word lower-cased with the full mapping. Camel case lower-cases the first word and title-cases the rest, with nothing between them. Unlike lodash, letters are not deburred (`é` stays `é`) and every script's letters and numbers count.
+
+With `context_aware`, the input is scanned for `\"`, a double-quoted string (where `\"` does not end it), or an identifier: ASCII letters, digits, `_` and `-`, not starting or ending with `-`. Only identifiers are converted; the rest is copied.
+
+### `to-hexdump` (bytes → string), `from-hexdump` (string → bytes)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `width` | integer 1–65536 | `16` | Bytes per line. |
+| `upper` | boolean | `false` | Upper-case hex digits. |
+| `final_length` | boolean | `false` | Add a last line with the total length. |
+| `ascii_only` | boolean | `false` | Show only printable ASCII in the text column. |
+
+- `to-hexdump` writes one line per `width` bytes: the offset as eight hex digits, two spaces, the bytes as two-digit hex each followed by a space (padded with spaces to `width × 3`), `|`, the bytes as Latin-1 text and `|`. In the text column, bytes below 0x20, 0x7F–0x9F and 0xAD are written as `.`; with `ascii_only`, everything outside 0x20–0x7E is. Lines are joined with LF and empty input gives empty output. With `final_length` and non-empty input, the last line is the length as eight hex digits; unlike the reference, `upper` applies to it too.
+- `from-hexdump` finds each line that starts with optional ASCII whitespace, an optional offset of 4–16 hex digits (optionally followed by `h` and `:`), spaces or tabs, and then hex columns: up to eight two-digit groups, a gap or `-`, and up to eight more; groups of four digits; or two-digit groups. Matching ignores case. A line start is the start of the input or the position after an LF (the reference used JavaScript's multiline `^`, which also accepted CR, U+2028 and U+2029). In each match, `-` becomes a space; the text is split on runs of non-hex characters and each run is read in pairs, a lone last digit on its own.
+
+### `to-hex-content` (bytes → string), `from-hex-content` (string → bytes)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `convert` | `special` \| `special-and-space` \| `all` | `special` | Which bytes become hex. |
+| `spaces` | boolean | `false` | Put a space between hex bytes. |
+
+- `to-hex-content` copies ASCII letters, digits and U+0020 (unless `special-and-space`) and writes each run of other bytes as `|`, lower-case hex, `|`. With `all`, the whole input is one run, so empty input gives `||`.
+- `from-hex-content` replaces each `|…|` that holds at least two hex digits or spaces with those bytes, read as in `from-hexdump`. Text outside the pipes is encoded as UTF-8; the reference wrote each UTF-16 code unit as one byte, losing everything above U+00FF.
+
+### `escape-string`, `unescape-string` (string → string)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `level` | `special` \| `everything` \| `minimal` | `special` | Which characters to escape. |
+| `quote` | `single` \| `double` \| `backtick` | `single` | The quote to escape. |
+| `json` | boolean | `false` | Use `\u` escapes only and wrap the result in the quote. |
+| `es6` | boolean | `true` | Write code points past U+FFFF as `\u{…}` instead of a surrogate pair. |
+| `upper_hex` | boolean | `false` | Upper-case hex digits. |
+
+`escape-string` follows jsesc 3.1.0 for each code point:
+
+1. Past U+FFFF: copied with `minimal`, else `\u{hex}` with `es6`, else the surrogate pair as two `\uXXXX`.
+2. Printable ASCII other than `"`, `'`, `\` and `` ` `` is copied unless `level` is `everything`.
+3. U+0000 not followed by an ASCII digit is `\0`, unless `json`.
+4. A quote character is escaped when it is the chosen quote or `level` is `everything`, else copied.
+5. `\`, BS, FF, LF, CR and TAB are `\\`, `\b`, `\f`, `\n`, `\r` and `\t`.
+6. With `minimal`, everything else is copied except JavaScript's non-ASCII whitespace (U+00A0, U+1680, U+2000–U+200A, U+2028, U+2029, U+202F, U+205F, U+3000).
+7. Otherwise the code point is `\xHH` when it fits in two hex digits and `json` is off, else `\uXXXX`.
+
+With backtick quotes, `${` becomes `\${`.
+
+`unescape-string` replaces `\\`, `\a`, `\b`, `\t`, `\n`, `\v`, `\f`, `\r`, `\"`, `\'`, octal `\0`–`\377` (one to three digits), `\xHH`, `\uXXXX` and `\u{H…}` (one to six digits). A high surrogate escape followed by a low surrogate escape is one code point. Any other escape that names a surrogate or a value past U+10FFFF fails with `E_DECODE`; the reference made a lone surrogate. Other backslashes are copied.
+
+### `escape-smart-characters` (string → string)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `unmappable` | `include` \| `remove` \| `replace` | `include` | What to do with other non-ASCII code points: keep, drop, or write `.`. |
+
+ASCII is copied. The table: U+201C–U+201F and U+2033 → `"`; U+2018–U+201B and U+2032 → `'`; U+2010–U+2013 → `-`; U+2014, U+2015 → `--`; U+2026 → `...`; U+00A9 → `(c)`; U+00AE → `(r)`; U+2122 → `(tm)`; U+2190 → `<--`; U+2192 → `-->`; U+2191 → `^`; U+2193 → `v`; U+2194 → `<->`; U+21D0 → `<==`; U+21D2 → `==>`; U+21D4 → `<=>`; U+00AB → `<<`; U+00BB → `>>`; U+2039 → `<`; U+203A → `>`; U+00D7 → `x`; U+00F7 → `/`; U+00B1 → `+/-`; U+2022 → `*`; U+00B7 → `.`; U+00A0, U+2002, U+2003, U+2009 and U+200A → U+0020.
+
+### `wrap` (string → string)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `width` | integer 1–65536 | `64` | Code points per line. |
+
+The input is split on LF. A CR at the end of a line is set aside, the rest is cut into pieces of `width` code points joined with LF, and the CR is put back at the end. Blank lines stay blank. Lines are joined with LF.
+
+## Number and key formats (encoding category)
+
+Floats, Bech32, BCD, text as an integer and PEM follow the reference implementation except where noted: input is validated strictly instead of being read as far as it makes sense. "ASCII whitespace" below is U+0009–U+000D and U+0020.
+
+### `to-float` (bytes → string), `from-float` (string → bytes)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `endianness` | `big` \| `little` | `big` | Byte order of each number. |
+| `size` | `float` \| `double` | `float` | 4-byte binary32 or 8-byte binary64. |
+| `delimiter` | `space` \| `comma` \| `semicolon` \| `colon` \| `newline` \| `crlf` | `space` | Separator between numbers. |
+
+- `to-float` reads consecutive groups of 4 or 8 bytes; a length that is not a multiple of the size is `E_DECODE` (the reference read past the end). A binary32 value is widened to binary64, and each value is written as ECMAScript `Number::toString` does (the shortest digits that round-trip; exponent form from 1e21 and below 1e-6, as `1e+21` and `1e-7`), except that negative zero is written `-0`. Infinities are `Infinity` and `-Infinity`; every NaN is `NaN`. Empty input gives empty output.
+- `from-float` splits the input at the delimiter. Each piece, with ASCII whitespace trimmed from both ends, must match `[+-]?(digits[.digits?] | .digits)([eE][+-]?digits)?`, `[+-]?Infinity` or `NaN` (ASCII digits only); anything else, including an empty piece, is `E_DECODE` (the reference used `parseFloat`, which accepts `1abc` and turns garbage into NaN). The value is rounded to the nearest binary64, then for `float` to the nearest binary32, ties to even; a magnitude too large for the size gives infinity. `NaN` is written as `7fc00000` or `7ff8000000000000` (byte-reversed for `little`). Empty input gives empty output.
+
+### `to-bech32` (bytes → string)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `hrp` | string | `bc` | Human-readable part. |
+| `encoding` | `bech32` \| `bech32m` | `bech32` | Checksum constant: 1 or 0x2bc830a3. |
+| `mode` | `generic` \| `segwit` | `generic` | `segwit` puts the witness version before the program. |
+| `witness_version` | integer 0–16 | `0` | Used by `segwit` only. |
+
+- `hrp` must be one or more characters in U+0021–U+007E, else `E_ARG_INVALID`; ASCII upper-case letters are lower-cased.
+- The bytes are regrouped into 5-bit values, most significant bit first, zero-padded. In `segwit` mode the program must be 2–40 bytes, and 20 or 32 bytes for version 0, else `E_DECODE` (the reference checked this only for the `bc` and `tb` prefixes); the version is written as one 5-bit value before the program. The `encoding` is used as given: nothing forces Bech32m for version 1 and later.
+- The checksum is BIP-173's, over the expanded `hrp`, the data and six zeros, XORed with the constant. A result longer than 90 characters is `E_DECODE`.
+- The reference's "Hex" input format is not offered: run `from-hex` first. The importer rejects it with `E_ARG_INVALID`.
+
+### `from-bech32` (string → string)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `encoding` | `auto` \| `bech32` \| `bech32m` | `auto` | Which checksum constants to accept. |
+| `format` | `hex` \| `raw` \| `script-pubkey` \| `hrp-hex` \| `json` | `hex` | Output form. The reference's default is `raw`; the importer sets it. |
+
+1. ASCII whitespace is trimmed from both ends; an empty string gives empty output.
+2. `E_DECODE` if the string is longer than 90 code points, has a non-ASCII character, mixes ASCII upper and lower case, has no `1` or has it first, has fewer than six characters after the last `1`, has a character outside U+0021–U+007E in the human-readable part, has a data character outside the Bech32 alphabet, or fails the checksum for the accepted constants.
+3. The string is lower-cased. If the human-readable part is `bc`, `tb`, `ltc`, `tltc` or `bcrt`, the first data value is at most 16, and the rest regroups to a valid witness program (2–40 bytes; 20 or 32 for version 0), the payload is the version as one byte followed by the program. Otherwise all data values are regrouped to bytes; a whole unused 5-bit value or non-zero padding bits are `E_DECODE`.
+4. `hex` is lower-case hex with no separator. `raw` is one code point per byte (U+0000–U+00FF). `script-pubkey`, for a witness payload, is the opcode (`00` for version 0, else 0x50 + version), the program length and the program, in hex; for anything else it is the same as `hex`. `hrp-hex` is the human-readable part, `: ` and the hex. `json` is an object with the keys `hrp`, `encoding` (`Bech32` or `Bech32m`) and `data` (hex), in that order, indented by two spaces with LF line ends.
+
+### `to-bcd`, `from-bcd` (string → string)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `scheme` | `8421` \| `7421` \| `4221` \| `2421` \| `84-2-1` \| `excess-3` \| `ibm-8421` | `8421` | The four-bit code of each digit. |
+| `packed` | boolean | `true` | Two digits in a byte; otherwise one digit in a byte. |
+| `signed` | boolean | `false` | A final sign nibble. |
+| `format` | `nibbles` \| `bytes` \| `raw` | `nibbles` | Output form (`to-bcd`) or input form (`from-bcd`). |
+
+Codes for the digits 0–9:
+
+| Scheme | Codes |
+|---|---|
+| `8421` | 0 1 2 3 4 5 6 7 8 9 |
+| `7421` | 0 1 2 3 4 5 6 8 9 10 |
+| `4221` | 0 1 4 5 8 9 12 13 14 15 |
+| `2421` | 0 1 2 3 4 11 12 13 14 15 |
+| `84-2-1` | 0 7 6 5 4 11 10 9 8 15 |
+| `excess-3` | 3 4 5 6 7 8 9 10 11 12 |
+| `ibm-8421` | 10 1 2 3 4 5 6 7 8 9 |
+
+- `to-bcd`: the input, with ASCII whitespace trimmed, must be `[+-]?[0-9]+` (else `E_DECODE`; the reference used a floating-point parse and lost digits past 2^53); empty input gives empty output. Leading zeros are dropped. With `signed`, a packed number with an even digit count gets the code of 0 in front, and the sign nibble 12 (plus) or 13 (minus) is appended; zero is always plus (the reference wrote minus for zero). Packed bytes hold two nibbles each, the last padded with a zero low nibble; unpacked bytes hold one nibble each. `nibbles` writes four binary digits per nibble (unpacked: `0000` before each), `bytes` eight per byte, both joined with U+0020; `raw` writes one code point per byte.
+- `from-bcd`: `nibbles` and `bytes` input is binary digits after all ASCII whitespace is removed; its length must be a multiple of four with no other character, else `E_DECODE` (the reference skipped what it could not read). `raw` input gives two nibbles per code point, which must be at most U+00FF. Empty input gives empty output. Without `packed`, only every second nibble (the low one of each byte) is kept. With `signed`, the last nibble is removed and 13 or 11 means minus. No digits left, or a nibble that is not a code in the scheme, is `E_DECODE`. Leading zeros are dropped and zero has no sign.
+
+### `text-integer` (string → string)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `output` | `string` \| `decimal` \| `hex` | `string` | Form to write. |
+
+The input is trimmed as ECMAScript `String.prototype.trim` does, then read as the first of:
+
+1. Empty: 0.
+2. `0x` or `0X` and hex digits: that number.
+3. `[+-]?[0-9]+`: that decimal number.
+4. Text. If it is at least two characters, starts and ends with `"` or `'` (they need not match) and has no U+000A, U+000D, U+2028 or U+2029, the two quotes are removed. Each code point is one byte, big-endian; a code point above U+00FF is `E_DECODE`.
+
+A number of more than 1024 bytes is `E_DECODE` (the reference has no limit). `decimal` writes the number with `-` if negative; `hex` writes `0x` and lower-case digits without leading zeros (`0x0` for zero, `-0x…` if negative). `string` writes the big-endian bytes without leading zero bytes as one code point each (nothing for zero); a negative number is `E_DECODE`.
+
+### `pem-to-hex`, `hex-to-pem` (string → string)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `header` | string | `CERTIFICATE` | Label of the BEGIN and END lines (`hex-to-pem` only). |
+
+- `pem-to-hex` scans for `-----BEGIN L-----`, where the label `L` matches `[A-Z][A-Z ]+[A-Z]`. The body runs to the next `-----END L-----` with the same label; a missing footer is `E_DECODE`. The scan for the next header continues right after the BEGIN line, as in the reference. Every character outside `A–Z a–z 0–9 + /` is removed from the body, and the rest is decoded as Base64 with leftover bits discarded; a remaining length of 1 modulo 4 is `E_DECODE`. The output is the lower-case hex of each block, joined with LF. Input with no block gives empty output.
+- `hex-to-pem` removes ASCII whitespace; the rest must be an even number of hex digits, else `E_DECODE`. The output is `-----BEGIN header-----`, the padded Base64 of the bytes in lines of 64 characters, and `-----END header-----`, every line ended by CR LF (as jsrsasign writes it). Empty input gives the two lines with an empty line between them. `header` is not validated.
+
+## Sets and distances (data category)
+
+Set operations, Cartesian product, power set, and Hamming and Levenshtein distance follow the reference implementation except where noted. All of them take a string and give a string. A delimiter argument that is empty is `E_ARG_INVALID`. Empty input gives empty output.
+
+### `set-union`, `set-intersection`, `set-difference`, `symmetric-difference`, `cartesian-product`
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `sample_delimiter` | string | `\n\n` | Separates the samples. |
+| `item_delimiter` | string | `,` | Separates the items in a sample, and joins the result. |
+
+- The input is split at every occurrence of `sample_delimiter`, and each sample at every occurrence of `item_delimiter`. Empty items are items. Items are compared as exact code-point sequences.
+- Each sample is a set: repeated items after the first are dropped, keeping first-seen order. The reference kept repeats in `symmetric-difference` and `cartesian-product`, and its union put integer-like items first (a JavaScript object-key quirk); UniChef does neither.
+- The four set operations need exactly two samples, else `E_DECODE`. Union is the first sample followed by the items of the second not already present. Intersection and difference keep the order of the first sample. Symmetric difference is the first sample's items not in the second, followed by the second's items not in the first.
+- `cartesian-product` needs two or more samples, else `E_DECODE`. Each tuple is its items joined by `,` (whatever `item_delimiter` is) inside `(` and `)`; tuples are joined by `item_delimiter`, the last sample varying fastest. More than 100000 tuples is `E_LIMIT` (the reference has no limit).
+
+### `power-set`
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `item_delimiter` | string | `,` | Separates the items, and joins each subset. |
+
+The input is split at `item_delimiter`; empty items and repeats are dropped. With no items the output is empty. Otherwise every subset is written as its items joined by `item_delimiter` and followed by U+000A: the empty subset first, then by size, and within one size in lexicographic order of item positions. More than 16 items is `E_LIMIT`. The reference ordered subsets by the length of the joined text, which depends on item lengths; UniChef orders by size.
+
+### `hamming-distance`
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `delimiter` | string | `\n\n` | Separates the two samples. |
+| `unit` | `byte` \| `bit` | `byte` | Count differing bytes or differing bits. |
+| `input_type` | `text` \| `hex` | `text` | `text` is UTF-8; `hex` is hex digits with ASCII whitespace ignored. |
+
+The input must split into exactly two samples, else `E_DECODE`. A `hex` sample must be an even number of hex digits, else `E_DECODE`. The two byte strings must be the same length, else `E_DECODE`; the reference compared the lengths before conversion, so text with multi-byte characters or hex with spaces could pass or fail differently. The output is the count in decimal.
+
+### `levenshtein-distance`
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `delimiter` | string | `\n` | Separates the two samples. |
+| `insertion` | integer 0–1000000 | `1` | Cost of inserting one character. |
+| `deletion` | integer 0–1000000 | `1` | Cost of deleting one character. |
+| `substitution` | integer 0–1000000 | `1` | Cost of replacing one character with a different one. |
+
+The input must split into exactly two samples, else `E_DECODE`. Characters are code points (the reference used UTF-16 code units, so a character outside the BMP counted as two). The result is the Wagner–Fischer minimum cost of turning the first sample into the second, in decimal. If the product of the two lengths exceeds 4000000 the result is `E_LIMIT` (the reference has no limit). The reference accepted fractional costs; the importer truncates them to integers.
+
+## Small codecs (encoding, data and text categories)
+
+Caret/M-decode, Rison, NetBIOS names, Citrix CTX1 and Unicode text formatting follow the reference implementation (Rison follows rison.js 0.1.1) except where noted. Malformed input is an error where the reference read as far as it could.
+
+### `caret-m-decode` (string → bytes)
+
+No arguments. `^@` to `^_` are 0x00 to 0x1F (the character's code minus 0x40), `^?` is 0x7F, `M-` followed by a printable ASCII character adds 0x80 to it, and `M-` followed by a caret code adds 0x80 to that code. Matching is leftmost-first with `M-^…` tried before `M-…`. Any other text, including a `^` or `M-` that starts no valid sequence, is encoded as UTF-8. The reference read `^` followed by any character as that character's code minus 0x40 (so `^a` became 0x21), and dropped a trailing `^` or `M-`; UniChef keeps them as text, as `cat -v` would never write them.
+
+### `to-rison` (json → string)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `mode` | `value` \| `object` \| `array` \| `uri` | `value` | Rison, O-Rison (no outer `(…)`), A-Rison (no outer `!(…)`), or Rison escaped for a URL. |
+
+- `null`, `true` and `false` are `!n`, `!t` and `!f`. A number is written as ECMAScript `Number.prototype.toString` writes it, with `+` removed from the exponent; an integer of any size is written in full.
+- A string is written bare if it matches `[^-0-9 '!:(),*@$][^ '!:(),*@$]*` in full, as `''` if empty, and otherwise inside `'…'` with `'` and `!` each preceded by `!`. The whole string must match.
+- Object keys are sorted by UTF-16 code units. Arrays keep their order.
+- `object` needs a JSON object and `array` a JSON array, else `E_INPUT_TYPE`.
+- `uri` applies `encodeURIComponent` (lone surrogates replaced with U+FFFD first), then turns `%2C`, `%3A`, `%40`, `%24` and `%2F` back into `,` `:` `@` `$` `/`, and `%20` into `+`.
+- Nesting deeper than 256 is `E_LIMIT`.
+
+### `from-rison` (string → json)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `mode` | `value` \| `object` \| `array` | `value` | Read Rison, O-Rison or A-Rison. |
+
+- `object` mode reads `(` + input + `)` and `array` mode reads `!(` + input + `)`, so an empty input is `{}` or `[]`. In `value` mode an empty input is `E_DECODE`.
+- No whitespace is allowed anywhere outside strings. A number must match `-?[0-9]+(\.[0-9]+)?([eE]-?[0-9]+)?`; without a fraction or exponent it is an integer (at most 4300 digits), otherwise a float, and a float that overflows is `E_DECODE`. The reference parsed any run of number characters with `parseFloat`, giving `NaN` or a truncated value.
+- In a quoted string `!` must be followed by `!` or `'`. An object key must be a string (bare or quoted). A repeated key keeps the last value, in the last position, with `W_DUPLICATE_KEY`.
+- Any other malformed input, or text after the value, is `E_DECODE`. Nesting deeper than 256 is `E_LIMIT`.
+
+### `encode-netbios-name`, `decode-netbios-name` (bytes → bytes)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `offset` | integer 0–240 | `65` | Added to each 4-bit half. |
+
+- Encode pads the input with 0x20 to 16 bytes and writes each byte as `offset + (b >> 4)`, `offset + (b & 0xF)`. More than 16 bytes is `E_DECODE`; the reference returned an empty result.
+- Decode needs an even number of bytes, at most 32, each between `offset` and `offset + 15`, else `E_DECODE`; the reference returned an empty result or wrong bytes. All trailing 0x20 bytes are removed from the result.
+
+### `citrix-ctx1-encode`, `citrix-ctx1-decode` (string → string)
+
+No arguments. Encode takes the UTF-16LE code units of the input, two bytes each; each byte `b` becomes `r = b ⊕ 0xA5 ⊕ previous r` (0 at the start), written as the letters `A + (r >> 4)` and `A + (r & 0xF)`. Decode removes ASCII whitespace at both ends, then needs only the letters `A` to `P`, a multiple of 4 long, else `E_DECODE`; the reference masked any character with `& 0xF`. The decoded bytes must be valid UTF-16LE (no lone surrogate), else `E_DECODE`.
+
+### `unicode-text-format` (string → string)
+
+| Arg | Type | Default | Meaning |
+|---|---|---|---|
+| `underline` | boolean | `false` | Add U+0332 COMBINING LOW LINE. |
+| `strikethrough` | boolean | `false` | Add U+0336 COMBINING LONG STROKE OVERLAY. |
+
+After every code point except U+000A and U+000D, U+0336 is added if `strikethrough` is set, then U+0332 if `underline` is set. The reference added the marks after every UTF-8 byte, so a non-ASCII character came out as mojibake, and it marked line breaks too.
 
 ## Operation arguments (compression category)
 

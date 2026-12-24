@@ -73,5 +73,5 @@ console.log(result.dish.value);
 <!-- docs:nav -->
 ---
 
-[← From Base85](from-base85.md) · [Contents](../../README.md) · [From Decimal →](from-decimal.md)
+[← From Bech32](from-bech32.md) · [Contents](../../README.md) · [From Braille →](from-braille.md)
 <!-- /docs:nav -->

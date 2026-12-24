@@ -1,0 +1,440 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The character page (FR-024) and the compare page (FR-025). */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: var(--content-width);
+  margin-inline: auto;
+  padding: var(--space-5) max(var(--gap), var(--space-4)) var(--space-7);
+  overflow: auto;
+}
+
+.page > * {
+  /* The page column scrolls; its parts keep their height instead of shrinking. */
+  flex-shrink: 0;
+}
+
+.page a {
+  color: var(--primary);
+}
+
+.muted {
+  margin: 0;
+  color: var(--muted);
+}
+
+.cp {
+  font-family: var(--font-mono);
+  color: var(--cp);
+}
+
+/* Breadcrumbs on the left, the pager on the right; stacked on phones. */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.pager a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.keys {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+@media (pointer: coarse), (max-width: 640px) {
+  .keys {
+    display: none;
+  }
+}
+
+/* Phones: one even row of Previous, All characters and Next; the system back gesture
+   stands in for Back. */
+@media (max-width: 640px) {
+  .pager {
+    flex-wrap: nowrap;
+    width: 100%;
+  }
+
+  .pager > * {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .pager .cp,
+  .back {
+    display: none;
+  }
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+@media (max-width: 640px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+    gap: var(--space-4);
+  }
+
+  .facts,
+  .hero .actions {
+    justify-content: center;
+  }
+}
+
+.glyph {
+  display: grid;
+  place-items: center;
+  min-width: 168px;
+  min-height: 168px;
+  padding: var(--space-3);
+  font-size: var(--text-glyph);
+  line-height: 1;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  /* Guides, so marks and spaces sit somewhere visible. */
+  background-image:
+    linear-gradient(
+      to bottom,
+      transparent calc(50% - 0.5px),
+      var(--border) 50%,
+      transparent calc(50% + 0.5px)
+    ),
+    linear-gradient(
+      to right,
+      transparent calc(50% - 0.5px),
+      var(--border) 50%,
+      transparent calc(50% + 0.5px)
+    );
+}
+
+.glyph[data-stand-in] {
+  font-family: var(--font-mono);
+  font-size: var(--text-3xl);
+  color: var(--muted);
+  border-style: dashed;
+  background-image: none;
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.cpBig {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  color: var(--cp);
+}
+
+.name {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.facts,
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+
+.facts {
+  color: var(--muted);
+}
+
+.chip {
+  padding: 0 var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.actions a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.card {
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.cardTitle {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.rows {
+  margin: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 38%) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 36px;
+  padding: var(--space-1) 0;
+  border-top: 1px solid var(--border);
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+.row dt {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.row dd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+}
+
+.value {
+  min-width: 0;
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+/* Compare. */
+
+.pageHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.addForm {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: min(100%, 420px);
+}
+
+.addForm > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* The button lines up with the field, below its label. */
+.addForm > button {
+  margin-top: calc(var(--text-sm) * 1.5 + var(--space-1));
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 24px;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--space-6);
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.scroller {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.compare {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.compare th,
+.compare td {
+  padding: var(--space-2) var(--space-3);
+  text-align: start;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.compare td {
+  min-width: 10rem;
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.compare thead th {
+  background: var(--surface);
+}
+
+.compare tbody th[scope='row'],
+.corner {
+  /* Labels stay in view while the values scroll sideways. */
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface);
+}
+
+.compare tbody th[scope='row'] {
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .compare td {
+    min-width: 8rem;
+  }
+
+  .compare tbody th[scope='row'] {
+    white-space: normal;
+    min-width: 6.5rem;
+  }
+}
+
+.corner {
+  vertical-align: bottom;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.groupLabel {
+  /* The group's name stays in view while the table scrolls sideways. */
+  display: inline-block;
+  position: sticky;
+  left: var(--space-3);
+}
+
+.groupRow th {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--surface-2);
+}
+
+.compare tbody tr:not(.groupRow):nth-child(odd) {
+  background: color-mix(in srgb, var(--surface-2) 45%, transparent);
+}
+
+.compare tbody tr:not(.groupRow):hover {
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+/* A row whose values are not all the same. */
+.compare tr[data-differs] > th[scope='row'] {
+  color: var(--text);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.colHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.smallGlyph {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  height: 48px;
+  padding: 0 var(--space-1);
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.smallGlyph[data-stand-in] {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--muted);
+  border-style: dashed;
+}
+
+/* Links in the hero, chips and values stay at least 24 px tall to tap (NFR-043). */
+.facts a,
+.chips a,
+.value > a,
+.colHead a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}

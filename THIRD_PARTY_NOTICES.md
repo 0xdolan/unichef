@@ -9,6 +9,39 @@ UniChef is licensed under GPL-3.0-or-later (see `LICENSE`). This file lists thir
 - **Copyright:** Copyright 2022 The Bricolage Grotesque Project Authors.
 - **Licence:** SIL Open Font License 1.1, https://openfontlicense.org.
 
+## Web app fonts
+
+- **Used in:** the web app's build output (`clients/web/dist/assets/*.woff2`), installed from the npm packages below. Manrope and Source Code Pro are bundled and precached. The others are downloaded from the app's own origin the first time someone picks them in the Appearance dialog. The files are unmodified; the packages split each font into script subsets.
+- **Source:** the Fontsource packages (https://fontsource.org, https://github.com/fontsource/fontsource), built from the upstream repositories listed below. Versions are pinned in `clients/web/package.json` and `pnpm-lock.yaml`.
+- **Licence:** SIL Open Font License 1.1, https://openfontlicense.org. Each package's `LICENSE` file has the full text, and the web app's About page shows it.
+
+| Font | Package | Copyright | Upstream |
+| --- | --- | --- | --- |
+| Manrope (default text font) | `@fontsource-variable/manrope` 5.3.2 | Copyright 2019 The Manrope Project Authors | https://github.com/googlefonts/manrope |
+| Source Code Pro (default code font) | `@fontsource-variable/source-code-pro` 5.3.2 | Copyright 2010-2020 Adobe, with Reserved Font Name 'Source' | https://github.com/adobe-fonts/source-code-pro |
+| Atkinson Hyperlegible Next | `@fontsource-variable/atkinson-hyperlegible-next` 5.3.1 | Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors | https://github.com/googlefonts/atkinson-hyperlegible-next |
+| DM Sans | `@fontsource-variable/dm-sans` 5.3.1 | Copyright 2014 The DM Sans Project Authors | https://github.com/googlefonts/dm-fonts |
+| Figtree | `@fontsource-variable/figtree` 5.3.1 | Copyright 2022 The Figtree Project Authors | https://github.com/erikdkennedy/figtree |
+| IBM Plex Sans | `@fontsource-variable/ibm-plex-sans` 5.3.1 | Copyright 2019 IBM Corp. | https://github.com/IBM/plex |
+| Inter | `@fontsource-variable/inter` 5.3.2 | Copyright 2016 The Inter Project Authors | https://github.com/rsms/inter |
+| Lexend | `@fontsource-variable/lexend` 5.3.1 | Copyright 2019 The Lexend Project Authors | https://github.com/googlefonts/lexend |
+| Noto Sans | `@fontsource-variable/noto-sans` 5.3.1 | Copyright 2022 The Noto Project Authors | https://github.com/notofonts/latin-greek-cyrillic |
+| Nunito | `@fontsource-variable/nunito` 5.3.1 | Copyright 2014 The Nunito Project Authors | https://github.com/googlefonts/nunito |
+| Open Sans | `@fontsource-variable/open-sans` 5.3.1 | Copyright 2020 The Open Sans Project Authors | https://github.com/googlefonts/opensans |
+| Outfit | `@fontsource-variable/outfit` 5.3.1 | Copyright 2021 The Outfit Project Authors | https://github.com/Outfitio/Outfit-Fonts |
+| Plus Jakarta Sans | `@fontsource-variable/plus-jakarta-sans` 5.3.1 | Copyright 2020 The Plus Jakarta Sans Project Authors | https://github.com/tokotype/PlusJakartaSans |
+| Public Sans | `@fontsource-variable/public-sans` 5.3.1 | Copyright 2015 The Public Sans Project Authors | https://github.com/uswds/public-sans |
+| Rubik | `@fontsource-variable/rubik` 5.3.1 | Copyright 2015 The Rubik Project Authors | https://github.com/googlefonts/rubik |
+| Source Sans 3 | `@fontsource-variable/source-sans-3` 5.3.2 | Copyright 2010-2020 Adobe, with Reserved Font Name 'Source' | https://github.com/adobe-fonts/source-sans |
+| Work Sans | `@fontsource-variable/work-sans` 5.3.1 | Copyright 2019 The Work Sans Project Authors | https://github.com/weiweihuanghuang/Work-Sans |
+| Fira Code | `@fontsource-variable/fira-code` 5.3.1 | Copyright 2014-2020 The Fira Code Project Authors | https://github.com/tonsky/FiraCode |
+| Geist Mono | `@fontsource-variable/geist-mono` 5.3.1 | Copyright 2024 The Geist Project Authors | https://github.com/vercel/geist-font |
+| Inconsolata | `@fontsource-variable/inconsolata` 5.3.1 | Copyright 2006 The Inconsolata Project Authors | https://github.com/cyrealtype/Inconsolata |
+| JetBrains Mono | `@fontsource-variable/jetbrains-mono` 5.3.1 | Copyright 2020 The JetBrains Mono Project Authors | https://github.com/JetBrains/JetBrainsMono |
+| Noto Sans Mono | `@fontsource-variable/noto-sans-mono` 5.3.1 | Copyright 2022 The Noto Project Authors | https://github.com/notofonts/latin-greek-cyrillic |
+| Red Hat Mono | `@fontsource-variable/red-hat-mono` 5.3.1 | Copyright 2024 The Red Hat Project Authors | https://github.com/RedHatOfficial/RedHatFont |
+| Roboto Mono | `@fontsource-variable/roboto-mono` 5.3.1 | Copyright 2015 The Roboto Mono Project Authors | https://github.com/googlefonts/robotomono |
+
 ## Unicode Character Database and UTS #39 data
 
 - **Used in:** `data/ucd/18.0.0/` (raw files, unmodified) and the generated `ucd-*.json.gz` files in `packages/python-cli/src/unichef/_data/` and `packages/npm-core/data/`.

@@ -4,6 +4,62 @@ All notable changes to UniChef are recorded here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- **PPA uploads** (NFR-023): `scripts/deb/ppa-upload.sh` waits between series, and `scripts/deb/dput-retry.sh` retries an upload that Launchpad refuses, with a growing wait. The resolute uploads of 1.1.0-rc.1 and -rc.2 failed with `550 internal server error` straight after the noble upload.
+
+## [1.1.0-rc.2] - 2026-12-22
+
+### Added
+
+- **Appearance dialog in the web app** (FR-017, FR-018): a header button opens a dialog with a System, Light or Dark theme, a text font and a code font. Manrope and Source Code Pro are the new defaults, bundled and cached for offline use. Fifteen other text fonts and seven other code fonts (all OFL, served from UniChef's own origin, SEC-002) download on first pick, and any font installed on the device can be used by name. The choice is saved in the browser and applied before the first render.
+- **Design tokens:** spacing, type, radius and shadow scales in `tokens.css`, the base for the redesigned pages.
+- **New web app header and footer** (FR-019): the header has pill-style navigation, a character finder and a one-click theme button (System, Light, Dark) beside the Appearance button. The finder opens a character's page for `U+0645`, `0x645` or a single character, searches the character list for anything else, and `/` focuses it. Below 1180 px the nav folds behind a menu that opens as a grid; on phones the finder folds in with it. The footer keeps the credit line and adds Downloads, Licence and Privacy links.
+- **Shared web components and a data table** (FR-022, FR-023): one set of buttons, copy and share actions (the share button uses the system share sheet, otherwise it copies the link), fields, result panels and breadcrumbs across the web app. Copy buttons now say when the clipboard refuses. The Blocks list is now a table you can search, filter by plane and sort by any column, with zebra rows and a sticky header.
+- **Character pages and a compare page** (FR-024, FR-025): a character's page shows a large glyph (a labelled stand-in such as `NUL` or `ZWJ` for a character with no visible form), copy buttons for the character, code point, name and every value and escape, and its properties in Identity, Classification, Behaviour and Encoding groups. Back, Previous, All characters and Next sit above it, and ← and → step between characters. The new `#/compare/U+0041,U+0391` page puts up to 5 characters side by side, marks the rows that differ, copies as a table and can be shared.
+- **Character, block and script lists** (FR-026): the lists share one page layout with breadcrumbs, a title and a short description. Blocks and scripts are searchable, sortable tables. A block page links to the previous and next block and to a search within it, and a script page links to a search for that script. The character grid has Small, Medium and Large cells, remembered for your next visit. It fills the window on wide screens and most of it on phones, and shows the name of a character with no visible form. Search results can be copied as text or shared.
+- **Tool pages** (FR-027): the regex lab and the playground show their inputs beside their results on wide screens and stack them on phones. Regex flags are toggle buttons. Matches can be copied one per line, the match table can be filtered and sorted, and the translated pattern has its own Copy button. A playground output can be copied, used as the next input, or shared as a workbench link. The operation index is grouped into cards and has a filter.
+- **Docs contents** (FR-028): long docs pages list their sections under "On this page", beside the text on wide screens and folded above it on phones. The section you are reading is highlighted, section links can be shared with `?s=`, and code blocks have a Copy button.
+- **About page** (FR-029): versions, licence and source are shown as cards, with a Copy button for the versions. The package list has a filter and a count.
+
+## [1.1.0-rc.1] - 2026-12-18
+
+### Added
+
+- **GNOME Shell extension** (`clients/gnome`, FR-016): a top-bar popup for GNOME Shell 46 to 50
+  with a Convert tab (search the operations, run one on typed or pasted text, copy the output)
+  and a Character tab (code point, name and category of each character, copied as `U+…` or
+  `\u…`). It runs the local `unichef` CLI, so it makes no network requests, and shows how to
+  install the CLI when it is missing. CI builds a reproducible `unichef-gnome-<v>.zip`, and
+  each release attaches it. The install guide is in INTRODUCTION.md.
+- **Debian package `gnome-shell-extension-unichef`** (PRD §8.1): the GNOME Shell extension
+  installed system-wide, from the PPA and attached to each release next to the CLI `.deb`.
+  `scripts/deb/check.sh` checks that it installs every extension file.
+- **Operations:**
+  - CyberChef parity, encoding: `to-base45`/`from-base45` (RFC 9285), `to-base62`/`from-base62` (digits then upper or lower case) and `to-base92`/`from-base92`, with importer mappings for the six CyberChef operations.
+  - CyberChef parity, radix and byte order: `to-base`/`from-base` (any radix 2–36, with fractions), `to-charcode`/`from-charcode` (code points in any base), `to-modhex`/`from-modhex` (YubiKey alphabet) and `swap-endianness`, with importer mappings for the seven CyberChef operations.
+  - CyberChef parity, text: `swap-case`, `alternating-caps` and `get-all-casings` (full Unicode case mappings), `remove-null-bytes`, `remove-ansi-escape-codes`, `strip-html-tags`, `add-line-numbers`, `remove-line-numbers` and `pad-lines`, with importer mappings for the nine CyberChef operations.
+  - CyberChef parity, letter codes: `to-morse-code`/`from-morse-code`, `to-nato-alphabet`, `to-braille`/`from-braille` (Braille ASCII), `leet-speak`, `a1z26-encode`/`a1z26-decode`, `bacon-encode`/`bacon-decode` (standard and complete alphabets, case and first-letter steganography) and `rot8000`, with importer mappings for the eleven CyberChef operations and a new "Letter codes" guide.
+  - CyberChef parity, text formats: `to-snake-case`/`to-kebab-case`/`to-camel-case` (UCD word splitting, optional context-aware mode), `to-hexdump`/`from-hexdump` (xxd, hexdump -C, Wireshark and 010 Editor layouts), `to-hex-content`/`from-hex-content` (Snort content), `escape-string`/`unescape-string` (jsesc-compatible), `escape-smart-characters` and `wrap`, with importer mappings for the eleven CyberChef operations and a new "Text formats" guide.
+  - CyberChef parity, number and key formats: `to-float`/`from-float` (IEEE 754, shortest round-trip digits), `to-bech32`/`from-bech32` (Bech32 and Bech32m, SegWit addresses and scriptPubKey), `to-bcd`/`from-bcd` (seven schemes, packed and signed), `text-integer`, `pem-to-hex` and `hex-to-pem`, with importer mappings for the nine CyberChef operations and a new "Number and key formats" guide.
+  - CyberChef parity, sets and distances: `set-union`, `set-intersection`, `set-difference`, `symmetric-difference`, `cartesian-product` and `power-set` (each sample treated as a set, in a fixed order), `hamming-distance` (bytes or bits, text or hex) and `levenshtein-distance` (code points, weighted costs), with importer mappings for the eight CyberChef operations and a new "Sets and distances" guide.
+  - CyberChef parity, small codecs: `caret-m-decode` (`cat -v` notation), `to-rison`/`from-rison` (Rison, O-Rison and A-Rison, with a URI mode and a strict reader), `encode-netbios-name`/`decode-netbios-name` (RFC 1001), `citrix-ctx1-encode`/`citrix-ctx1-decode` and `unicode-text-format` (combining underline and strikethrough), with importer mappings for the eight CyberChef operations and a new "Small codecs" guide.
+- **addons.mozilla.org screenshots** (PRD §7.6): four 1280×800 listing images in `assets/docs/screenshots/amo/`, the extension panel beside a headline, drawn by `make screenshots` (`clients/web/screenshots/amo.spec.ts`) from `clients/extensions/firefox/store/screenshots.json`. After `web-ext sign`, the firefox job of `extensions.yml` uploads them with their captions through the AMO API (`build/amo-previews.ts`), and leaves the listing alone when the captions already match.
+
+### Changed
+
+- **Web bundle (NFR-010):** the main thread no longer bundles the operation implementations. It reads operation metadata from a catalogue (`allOperationInfo`, `getOperationInfo`, `hasOperationInfo` in `@unichef/core`), a copy of `spec/ops.json` that `make ops` writes and the tests check against the registry; only the bake worker loads the code. Initial JS drops from about 252 KiB to 210 KiB gzipped. Recipe validation uses the catalogue too, and the two cores now have identical operation descriptions.
+- **Browser extension stores:** the Chrome Web Store job is skipped until the `CWS_EXTENSION_ID` variable is set, as the Edge job already was, so a stable tag no longer fails on it. Chrome, Brave and Edge users load the zip from the GitHub Release; Firefox users install from addons.mozilla.org.
+
+### Removed
+
+- **Dependabot:** `.github/dependabot.yml` is gone and Dependabot alerts and security updates are off. Dependencies and action pins are updated by hand; `scripts/test_repo_policy.py` (SEC-008) fails if a Dependabot config comes back.
+
+### Fixed
+
+- **addons.mozilla.org submission:** AMO has no `GPL-3.0-or-later` licence, so the 1.0.0 submission was refused; the listing now names `GPL-3.0-only` (the GPL v3 that "or later" includes) and states the full licence in the developer comments. It also sets the slug `unichef`, the tags and a fuller description. The firefox job reads the listing files from the commit the workflow runs from, so an older tag can be resubmitted with a fixed listing.
+- **Release assets:** the Debian source tarball is now `unichef-src-<v>.tar.gz`. For a stable version it had the same name as the Python sdist (`unichef-1.0.0.tar.gz`), so the sdist replaced it on the GitHub Release and its `SHA256SUMS` line failed. `build-all` now stops if two assets share a name, and `debian/watch` looks for the new name.
+
 ## [1.0.0] - 2026-12-17
 
 ### Added

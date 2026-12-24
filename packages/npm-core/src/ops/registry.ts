@@ -5,6 +5,13 @@ import { UniChefError } from '../errors.js';
 import { pyRepr, type Operation } from './types.js';
 import { CRYPTO_OPS } from './crypto.js';
 import { CODEC_OPS } from './codecs.js';
+import { RADIX_OPS } from './radix.js';
+import { TEXT_TOOL_OPS } from './text-tools.js';
+import { TEXT_CODE_OPS } from './text-codes.js';
+import { NUMBER_FORMAT_OPS } from './number-formats.js';
+import { MISC_CODEC_OPS } from './misc-codecs.js';
+import { SET_OPS } from './sets.js';
+import { TEXT_FORMAT_OPS } from './text-format.js';
 import { COMPRESSION_OPS } from './compression.js';
 import { DATA_OPS } from './data.js';
 import { ENCODING_OPS } from './encoding.js';
@@ -24,6 +31,13 @@ const MODULES: readonly (readonly Operation[])[] = [
   TEXT_OPS,
   ENCODING_OPS,
   CODEC_OPS,
+  RADIX_OPS,
+  TEXT_TOOL_OPS,
+  TEXT_CODE_OPS,
+  TEXT_FORMAT_OPS,
+  NUMBER_FORMAT_OPS,
+  SET_OPS,
+  MISC_CODEC_OPS,
   HTML_OPS,
   HASHING_OPS,
   CRYPTO_OPS,

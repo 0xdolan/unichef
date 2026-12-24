@@ -79,5 +79,5 @@ console.log(result.dish.value);
 <!-- docs:nav -->
 ---
 
-[← To Base85](to-base85.md) · [Contents](../../README.md) · [To Decimal →](to-decimal.md)
+[← To Bech32](to-bech32.md) · [Contents](../../README.md) · [To Braille →](to-braille.md)
 <!-- /docs:nav -->

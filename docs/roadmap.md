@@ -74,8 +74,19 @@ milestone or issue, and each item is done when its tests are green in CI.
 
 ## CyberChef parity
 
-CyberChef v11.5.0 has 506 operations, and UniChef 1.0 covers 79 of them. Each new operation
-follows the cyberchef-reference skill:
+CyberChef v11.5.0 has 506 operations. UniChef 1.0 covers 79 of them, and the development
+branch covers 148 (Base45, Base62, Base92, To/From Base, To/From Charcode,
+To/From Modhex, Swap endianness, Swap case, Alternating Caps, Get All Casings,
+Remove null bytes, Remove ANSI Escape Codes, Strip HTML tags, Add/Remove line
+numbers, Pad lines, To/From Morse Code, To/From Braille, Convert to NATO
+alphabet, Convert Leet Speak, A1Z26 and Bacon Cipher Encode/Decode, ROT8000,
+To Snake/Camel/Kebab case, To/From Hexdump, To/From Hex Content,
+Escape/Unescape string, Escape Smart Characters, Wrap, To/From Float,
+To/From Bech32, To/From BCD, Text-Integer Conversion, PEM to Hex, Hex to PEM,
+Set Union/Intersection/Difference, Symmetric Difference, Cartesian Product,
+Power Set, Hamming Distance, Levenshtein Distance, Caret/M-decode, Rison
+Encode/Decode, Encode/Decode NetBIOS Name, Citrix CTX1 Encode/Decode and Unicode
+Text Format are done). Each new operation follows the cyberchef-reference skill:
 - a PRD §3.8 entry;
 - Python and TypeScript implementations;
 - shared vectors;
@@ -95,3 +106,20 @@ follows the cyberchef-reference skill:
 
 The enigma-family simulators (Enigma, Bombe, Multiple Bombe, Typex, Lorenz, Colossus,
 SIGABA) sit in 2.0, because they need their own visual UI to be useful.
+
+The six operations in the "Not ported" row are permanently out of scope, by maintainer
+decision (2026-11-12). Importing a recipe that uses one fails with `E_OP_UNKNOWN`.
+
+## GNOME Shell extension
+
+The design was confirmed on 2026-11-12. A top-bar icon opens a popup with two tabs:
+- **Convert:** pick an operation, paste or type the input, then copy the output. Buttons
+  paste from and copy to the clipboard.
+- **Character:** each character of the input with its code point, name and general
+  category, plus buttons that copy the input as `U+…` or `\u…` escapes.
+
+A footer link opens the full web app. Everything runs offline through the installed
+`unichef` CLI, so the extension makes no network requests (SEC-001). Each GitHub Release
+attaches a reproducible `unichef-gnome-<v>.zip`, which the maintainer uploads to
+extensions.gnome.org, and the Debian package `gnome-shell-extension-unichef` installs it
+system-wide.
