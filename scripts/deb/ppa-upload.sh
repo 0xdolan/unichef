@@ -72,7 +72,10 @@ if $dry; then
   printf '  %s\n' "${changes[@]}"
   exit 0
 fi
-for c in "${changes[@]}"; do
+for i in "${!changes[@]}"; do
+  c="${changes[$i]}"
   debsign -k "$GPG_KEY_ID" "$c"
-  dput "$PPA" "$c"
+  # Launchpad has refused an upload made straight after the previous one, so pause.
+  ((i == 0)) || sleep "${PPA_UPLOAD_WAIT:-60}"
+  scripts/deb/dput-retry.sh "$PPA" "$c"
 done

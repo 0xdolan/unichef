@@ -25,6 +25,13 @@ CI runs the same check for every series.
 `scripts/deb/ppa-upload.sh --dry-run` builds and lints the source packages for every series.
 It does not sign or upload them.
 
+A real upload signs and uploads each series in turn, waiting `PPA_UPLOAD_WAIT` seconds (default
+60) between them. `scripts/deb/dput-retry.sh` retries a refused upload up to `PPA_UPLOAD_TRIES`
+times (default 4), doubling the wait each time. Launchpad has answered
+`550 Requested action not taken: internal server error` to an upload made straight after the
+previous one. If every try fails, upload that series on its own with
+`gh workflow run ppa.yml -f ref=<tag> -f series=<codename>`.
+
 ## Versions
 
 | Upstream (SemVer) | Debian upstream | PPA upload for noble     |
