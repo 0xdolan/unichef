@@ -287,8 +287,8 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@fontsource-variable/red-hat-mono':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
       '@fontsource-variable/roboto-mono':
         specifier: 5.3.1
         version: 5.3.1
@@ -1139,8 +1139,8 @@ packages:
   '@fontsource-variable/public-sans@5.3.1':
     resolution: {integrity: sha512-CqFfKAccDwwTjSB+8xcAyiCbOcd9V35/Jm/X01OjmAkzTX5+MO78vw09oNfX9qxYcdEf+/wTc0X0SjcEIkMXEQ==}
 
-  '@fontsource-variable/red-hat-mono@5.3.1':
-    resolution: {integrity: sha512-4JAvC9VG4dMC7gF35KzG6KMNIcKCEPNnQp2eKYcH/j/sXcODB09nsgr1c01wqLUbL1Muz4hPSEmVskjLsS47KQ==}
+  '@fontsource-variable/red-hat-mono@6.0.0':
+    resolution: {integrity: sha512-so5CRRnlUUfL3O5cnCDrE7Z1+wQ0j8tYoXbwCKBV49k7gP0bKmD5Dp5Dk1vWs2OYy5goFR87dTTWDN99og8fZQ==}
 
   '@fontsource-variable/roboto-mono@5.3.1':
     resolution: {integrity: sha512-i+PJzeOpP5jZz02xSLYSW/plI1G7AVal17ar4w4JIjVb7QupvZx4sU4UWThE+7JhvmVYlYfb25SJgKLyHuR7HA==}
@@ -4999,7 +4999,7 @@ snapshots:
 
   '@fontsource-variable/public-sans@5.3.1': {}
 
-  '@fontsource-variable/red-hat-mono@5.3.1': {}
+  '@fontsource-variable/red-hat-mono@6.0.0': {}
 
   '@fontsource-variable/roboto-mono@5.3.1': {}
 
